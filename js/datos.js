@@ -30,12 +30,22 @@ const CONFIG = {
 };
 
 /* ---------------------------------------------------------
+   FOTOS: cada plan tiene "foto" = codigo de una foto de Unsplash
+   (unsplash.com, licencia libre, uso comercial permitido).
+   Para cambiarla: abrir la foto en Unsplash, clic derecho en la imagen,
+   "Copiar direccion de imagen" y pegar aqui la parte que va despues de
+   "photo-" y antes del "?". Ejemplo: 1555041469-10ba46e6c62e
+   No usar logos, portadas ni imagenes de series o peliculas.
+   --------------------------------------------------------- */
+
+/* ---------------------------------------------------------
    SERVICIOS INDIVIDUALES
    precio = valor por mes en pesos colombianos.
    --------------------------------------------------------- */
 const SERVICIOS = [
   {
     id: "netflix",
+    foto: "1555041469-10ba46e6c62e", // foto de Unsplash (licencia libre)
     nombre: "Netflix",
     plan: "Plan Estandar",
     precio: 15000,
@@ -44,6 +54,7 @@ const SERVICIOS = [
   },
   {
     id: "max",
+    foto: "1688678004647-945d5aaf91c1", // foto de Unsplash (licencia libre)
     nombre: "HBO Max",
     plan: "Plan Basico",
     precio: 10000,
@@ -52,6 +63,7 @@ const SERVICIOS = [
   },
   {
     id: "vix",
+    foto: "1758686254368-f74ae4ee660c", // foto de Unsplash (licencia libre)
     nombre: "ViX Premium",
     plan: "Plan mensual",
     precio: 10000,
@@ -60,6 +72,7 @@ const SERVICIOS = [
   },
   {
     id: "paramount",
+    foto: "1736721757034-65e34d8adea7", // foto de Unsplash (licencia libre)
     nombre: "Paramount+",
     plan: "Plan mensual",
     precio: 10000,
@@ -68,6 +81,7 @@ const SERVICIOS = [
   },
   {
     id: "universal",
+    foto: "1758524941506-ecc1685336c7", // foto de Unsplash (licencia libre)
     nombre: "Universal+",
     plan: "Plan mensual",
     precio: 10000,
@@ -76,6 +90,7 @@ const SERVICIOS = [
   },
   {
     id: "winsports",
+    foto: "1629217855633-79a6925d6c47", // foto de Unsplash (licencia libre)
     // PENDIENTE: confirmar con el dueno si "Hot" es un paquete aparte.
     nombre: "Win Sports+",
     plan: "Plan mensual",
@@ -85,6 +100,7 @@ const SERVICIOS = [
   },
   {
     id: "go",
+    foto: "1478802848783-2ed6e96a0462", // foto de Unsplash (licencia libre)
     nombre: "DIRECTV GO",
     plan: "Plan basico",
     precio: 45000,
@@ -102,6 +118,7 @@ const SERVICIOS = [
 const COMBOS = [
   {
     id: "combo-cine",
+    foto: "1561722798-9a732d141027", // foto de Unsplash (licencia libre)
     nombre: "Combo Cine",
     servicios: ["netflix", "max"],
     precio: 25000, // precio por mes del combo
@@ -109,6 +126,7 @@ const COMBOS = [
   },
   {
     id: "combo-familia",
+    foto: "1665827491450-c6f329f2285c", // foto de Unsplash (licencia libre)
     nombre: "Combo Familia",
     servicios: ["netflix", "vix", "paramount"],
     precio: 32000, // precio por mes del combo
@@ -116,6 +134,7 @@ const COMBOS = [
   },
   {
     id: "combo-futbolero",
+    foto: "1772724317636-d876f3986b7e", // foto de Unsplash (licencia libre)
     nombre: "Combo Futbolero",
     servicios: ["winsports", "go"],
     precio: 40000, // precio por mes del combo
@@ -123,6 +142,7 @@ const COMBOS = [
   },
   {
     id: "combo-entretenimiento",
+    foto: "1707063017149-a3cd268776c4", // foto de Unsplash (licencia libre)
     nombre: "Combo Entretenimiento",
     servicios: ["max", "paramount", "universal"],
     precio: 27000, // precio por mes del combo
@@ -130,6 +150,7 @@ const COMBOS = [
   },
   {
     id: "combo-total",
+    foto: "1758525862375-7bdcf3186d64", // foto de Unsplash (licencia libre)
     nombre: "Combo Total Sumerced",
     servicios: ["netflix", "max", "vix", "paramount", "universal", "winsports", "go"],
     precio: 85000, // precio por mes del combo

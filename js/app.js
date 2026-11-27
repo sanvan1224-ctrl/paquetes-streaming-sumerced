@@ -150,8 +150,14 @@
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.classList.contains("abierto")) cerrarCarrito(); });
 
   /* ---------- Catalogo ---------- */
+  // Foto ilustrativa (Unsplash). Si no carga, la tarjeta se ve sin foto.
+  function foto(item) {
+    if (!item.foto) return "";
+    const base = "https://images.unsplash.com/photo-" + encodeURIComponent(item.foto) + "?auto=format&fit=crop&q=70&w=";
+    return '<img class="tarjeta__foto" src="' + base + '640" srcset="' + base + '400 400w, ' + base + '640 640w, ' + base + '960 960w" sizes="(min-width: 900px) 360px, (min-width: 640px) 50vw, 100vw" alt="" loading="lazy" decoding="async" width="640" height="360" onerror="this.remove()">';
+  }
   function tarjetaServicio(s) {
-    return '<article class="tarjeta" data-tipo="individual">' +
+    return '<article class="tarjeta" data-tipo="individual">' + foto(s) +
       '<span class="tarjeta__tipo">' + esc(s.categoria) + "</span>" +
       "<h3>" + esc(s.nombre) + "</h3>" +
       '<p class="tarjeta__plan">' + esc(s.plan) + "</p>" +
@@ -162,7 +168,7 @@
   }
   function tarjetaCombo(c) {
     const normal = sumaServicios(c.servicios);
-    return '<article class="tarjeta tarjeta--combo' + (c.destacado ? " tarjeta--destacada" : "") + '" data-tipo="combo">' +
+    return '<article class="tarjeta tarjeta--combo' + (c.destacado ? " tarjeta--destacada" : "") + '" data-tipo="combo">' + foto(c) +
       '<span class="tarjeta__tipo">' + (c.destacado ? "Mejor precio" : "Combo") + "</span>" +
       "<h3>" + esc(c.nombre) + "</h3>" +
       '<p class="tarjeta__detalle">' + esc(c.detalle) + "</p>" +

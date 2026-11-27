@@ -96,6 +96,8 @@ button { font: inherit; cursor: pointer; }
 /* Tarjetas */
 .rejilla { display: grid; gap: 1rem; grid-template-columns: 1fr; }
 .tarjeta { display: flex; flex-direction: column; background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.2rem; box-shadow: var(--sombra); }
+.tarjeta { overflow: hidden; }
+.tarjeta__foto { display: block; width: calc(100% + 2.4rem); max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: -1.2rem -1.2rem 1rem; background: var(--turquesa-claro); }
 .tarjeta--combo { border-top: 5px solid var(--turquesa); }
 .tarjeta--destacada { border: 2px solid var(--acento); border-top-width: 5px; }
 .tarjeta__tipo { align-self: flex-start; font-size: .75rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--verde-700); background: var(--turquesa-claro); padding: .2rem .6rem; border-radius: 99px; margin-bottom: .6rem; }

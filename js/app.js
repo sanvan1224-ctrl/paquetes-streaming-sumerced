@@ -267,6 +267,19 @@
     if (esCelular) return "https://wa.me/" + tel + "?text=" + msg;
     return "https://web.whatsapp.com/send?" + (tel ? "phone=" + tel + "&" : "") + "text=" + msg;
   }
+  const telefono = CONFIG.whatsapp.replace(/D/g, "");
+  function enlaceApp(texto) { return "https://wa.me/" + telefono + "?text=" + encodeURIComponent(texto); }
+  function enlaceWeb(texto) { return "https://web.whatsapp.com/send?phone=" + telefono + "&text=" + encodeURIComponent(texto); }
+  // Numero visible en la pagina, ejemplo 573136781332 -> 313 678 1332
+  const local = telefono.slice(-10);
+  const numeroVisible = local.slice(0, 3) + " " + local.slice(3, 6) + " " + local.slice(6);
+  document.querySelectorAll(".numero-whatsapp").forEach((a) => {
+    a.textContent = numeroVisible;
+    a.href = enlaceApp("Hola, quiero informacion sobre los planes de " + CONFIG.nombre + ".");
+    a.target = "_blank";
+    a.rel = "noopener";
+  });
+
   /* En celular se va directo (la app de WhatsApp toma el control; asi tambien
      funciona dentro de Instagram o Facebook, que bloquean ventanas nuevas).
      En computador abre una pestana nueva; si el navegador la bloquea, va directo. */
@@ -287,13 +300,28 @@
       return;
     }
     $("#errorPedido").textContent = "";
-    const url = enlaceWhatsapp(textoPedido({
+    const texto = textoPedido({
       nombre: nombre,
       ciudad: $("#campoCiudad").value.trim(),
       pago: $("#campoPago").value,
       nota: $("#campoNota").value.trim()
-    }));
-    abrirWhatsapp(url);
+    });
+    // Opciones de respaldo por si el navegador no abre WhatsApp.
+    $("#respaldoApp").href = enlaceApp(texto);
+    $("#respaldoWeb").href = enlaceWeb(texto);
+    $("#copiarPedido").dataset.texto = texto;
+    $("#respaldoWhatsapp").hidden = false;
+    abrirWhatsapp(enlaceWhatsapp(texto));
+  });
+
+  $("#copiarPedido").addEventListener("click", async (e) => {
+    const texto = e.currentTarget.dataset.texto || "";
+    try {
+      await navigator.clipboard.writeText(texto);
+      avisar("Pedido copiado. Pegalo en el chat de WhatsApp.");
+    } catch (err) {
+      window.prompt("Copia el pedido:", texto);
+    }
   });
 
   /* Compartir en el estado de WhatsApp: en celular abre el menu de compartir

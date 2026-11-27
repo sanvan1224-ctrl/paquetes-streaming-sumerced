@@ -113,7 +113,7 @@
   <footer class="pie">
     <div class="contenedor">
       <p class="pie__marca">Paquetes Streaming <strong>Sumerced</strong></p>
-      <p>Pedidos y atencion por WhatsApp. Pagos acordados directamente con el vendedor.</p>
+      <p>Pedidos y atencion por WhatsApp: <a class="numero-whatsapp pie__numero" href="#"></a>. Pagos acordados directamente con el vendedor.</p>
       <p class="pie__legal">Netflix, HBO Max, ViX, Paramount+, Universal+, Win Sports+ y DIRECTV GO son marcas de sus respectivos propietarios. Paquetes Streaming Sumerced no esta afiliado ni patrocinado por ellas. Esta pagina no recibe pagos ni guarda datos de tarjetas o cuentas bancarias.</p>
       <p class="pie__legal">Fotos ilustrativas de <a href="https://unsplash.com" target="_blank" rel="noopener" style="color:inherit">Unsplash</a>. No muestran contenido de las plataformas.</p>
       <p class="pie__legal">&copy; <span id="anio"></span> Paquetes Streaming Sumerced</p>
@@ -149,6 +149,12 @@
         </label>
         <p class="error" id="errorPedido" role="alert"></p>
         <button type="submit" class="boton boton--whatsapp boton--ancho">Enviar pedido por WhatsApp</button>
+        <div class="respaldo" id="respaldoWhatsapp" hidden>
+          <p><strong>No se abrio WhatsApp?</strong> Escribanos al <a class="numero-whatsapp" href="#"></a> o use una de estas opciones:</p>
+          <a class="boton boton--borde-oscuro boton--ancho" id="respaldoApp" href="#" target="_blank" rel="noopener">Abrir la app de WhatsApp</a>
+          <a class="boton boton--borde-oscuro boton--ancho" id="respaldoWeb" href="#" target="_blank" rel="noopener">Abrir WhatsApp Web</a>
+          <button type="button" class="boton boton--borde-oscuro boton--ancho" id="copiarPedido">Copiar el pedido</button>
+        </div>
         <button type="button" class="boton boton--borde-oscuro boton--ancho" id="compartirEstado">Compartir en mi estado de WhatsApp</button>
         <button type="button" class="enlace" id="vaciarCarrito">Vaciar carrito</button>
       </form>

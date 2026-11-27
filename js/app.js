@@ -147,6 +147,7 @@
   }
   botonAbrir.addEventListener("click", abrirCarrito);
   $("#cerrarCarrito").addEventListener("click", cerrarCarrito);
+  $("#seguirComprando").addEventListener("click", cerrarCarrito);
   velo.addEventListener("click", cerrarCarrito);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.classList.contains("abierto")) cerrarCarrito(); });
 

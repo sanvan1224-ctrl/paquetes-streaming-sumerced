@@ -125,11 +125,12 @@
   <aside class="carrito" id="carrito" aria-label="Carrito de compra" aria-hidden="true">
     <div class="carrito__cabeza">
       <h2>Tu pedido</h2>
-      <button class="cerrar" id="cerrarCarrito" aria-label="Cerrar carrito">&times;</button>
+      <button class="cerrar" id="cerrarCarrito" aria-label="Cerrar carrito"><span aria-hidden="true">&times;</span> Cerrar</button>
     </div>
     <div class="carrito__cuerpo">
       <ul class="carrito__items" id="carritoItems"></ul>
       <p class="carrito__vacio" id="carritoVacio">Tu carrito esta vacio. Agrega un plan o un combo.</p>
+      <button type="button" class="boton boton--borde-oscuro boton--ancho seguir" id="seguirComprando">Seguir comprando</button>
 
       <form class="pedido" id="formPedido" novalidate>
         <dl class="totales">

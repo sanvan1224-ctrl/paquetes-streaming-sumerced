@@ -247,6 +247,13 @@
   $("#nequiNumero").textContent = numeroNequi;
   if (nequi.titular) { $("#nequiTitular").textContent = "A nombre de: " + nequi.titular; $("#nequiTitular").hidden = false; }
   if (String(nequi.enlace || "").indexOf("https://") === 0) { $("#enlaceNequi").href = nequi.enlace; $("#enlaceNequi").hidden = false; }
+  if (nequi.qr) {
+    const img = $("#nequiQRImagen");
+    img.addEventListener("load", () => { $("#nequiQR").hidden = false; });
+    img.addEventListener("error", () => { $("#nequiQR").remove(); });
+    img.src = nequi.qr;
+    $("#nequiQRDescargar").href = nequi.qr;
+  }
   function pintarNequi() {
     $("#pagoNequi").hidden = !esNequi($("#campoPago").value);
     $("#nequiTotal").textContent = pesos(totalCarrito());

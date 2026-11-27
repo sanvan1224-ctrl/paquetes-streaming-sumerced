@@ -194,6 +194,9 @@ button { font: inherit; cursor: pointer; }
 .pago-nequi__numero { font-size: 1.7rem; font-weight: 800; letter-spacing: .04em; color: var(--verde-900); }
 .pago-nequi__titular { color: var(--texto-suave); }
 .pago-nequi .boton { padding: .6rem 1rem; margin-bottom: .45rem; }
+.pago-nequi__qr { margin: .4rem 0 .8rem; text-align: center; }
+.pago-nequi__qr img { display: block; width: 220px; max-width: 100%; height: auto; margin: 0 auto .5rem; padding: 10px; background: #fff; border-radius: 12px; border: 1px solid var(--borde); }
+.pago-nequi__qr figcaption { font-size: .85rem; color: var(--texto-suave); margin-bottom: .3rem; }
 .pago-nequi__nota { font-size: .82rem; color: var(--texto-suave); margin: .3rem 0 0 !important; }
 
 /* Boton flotante */

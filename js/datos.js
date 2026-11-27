@@ -33,7 +33,10 @@ const CONFIG = {
   nequi: {
     numero: "3136781332",
     titular: "",
-    enlace: ""
+    enlace: "",
+    // qr = imagen del codigo QR de Nequi para cobrar. Guardar la imagen
+    //      en la carpeta "img" con este nombre. Si no existe, no se muestra.
+    qr: "img/qr-nequi.png"
   },
   formasDePago: ["Nequi", "Daviplata", "Transferencia bancaria", "Efectivo / punto de pago"]
 };

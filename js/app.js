@@ -17,7 +17,12 @@
     return ids.reduce((t, id) => t + (servicioPorId(id) ? servicioPorId(id).precio : 0), 0);
   }
   function precioCombo(combo) {
-    return redondear(sumaServicios(combo.servicios) * (1 - combo.descuento / 100));
+    return combo.precio;
+  }
+  // Porcentaje de ahorro frente a comprar los servicios por separado.
+  function ahorroCombo(combo) {
+    const normal = sumaServicios(combo.servicios);
+    return normal > combo.precio ? Math.round((1 - combo.precio / normal) * 100) : 0;
   }
   function descuentoPersonal(cantidad) {
     let pct = 0;
@@ -41,7 +46,7 @@
     if (linea.tipo === "combo") {
       const c = COMBOS.find((x) => x.id === linea.ref);
       if (!c) return null;
-      return { nombre: c.nombre, sub: nombresDe(c.servicios).join(" + ") + ", -" + c.descuento + "%", mensual: precioCombo(c) };
+      return { nombre: c.nombre, sub: nombresDe(c.servicios).join(" + ") + (ahorroCombo(c) ? ", ahorras " + ahorroCombo(c) + "%" : ""), mensual: precioCombo(c) };
     }
     if (linea.tipo === "personal") {
       const ids = linea.servicios.filter(servicioPorId);
@@ -163,7 +168,7 @@
       '<p class="tarjeta__detalle">' + esc(c.detalle) + "</p>" +
       '<ul class="tarjeta__incluye" aria-label="Incluye">' + nombresDe(c.servicios).map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul>" +
       '<p class="precio"><span class="precio__valor">' + pesos(precioCombo(c)) + '</span><span class="precio__mes">/ mes</span>' +
-      '<span class="precio__antes">' + pesos(normal) + '</span><span class="precio__ahorro">-' + c.descuento + "%</span></p>" +
+      (ahorroCombo(c) ? '<span class="precio__antes">' + pesos(normal) + '</span><span class="precio__ahorro">-' + ahorroCombo(c) + "%</span>" : "") + "</p>" +
       '<button class="boton boton--principal boton--ancho" data-combo="' + esc(c.id) + '">Agregar combo</button>' +
       "</article>";
   }
@@ -289,9 +294,9 @@
      (alli se elige WhatsApp y luego "Mi estado"). En computador abre WhatsApp
      con el texto listo para enviar o copiar. */
   function textoPromo() {
-    const top = COMBOS.slice().sort((a, b) => b.descuento - a.descuento)[0];
+    const top = COMBOS.slice().sort((a, b) => ahorroCombo(b) - ahorroCombo(a))[0];
     return CONFIG.nombre + ": planes y combos de streaming (" + SERVICIOS.map((s) => s.nombre).join(", ") + ")." +
-      (top ? " " + top.nombre + " con " + top.descuento + "% de descuento." : "") +
+      (top && ahorroCombo(top) ? " " + top.nombre + " con " + ahorroCombo(top) + "% de ahorro." : "") +
       " Pide en linea: " + location.href.split("#")[0];
   }
   $("#compartirEstado").addEventListener("click", async () => {
@@ -335,6 +340,9 @@
     video.addEventListener("error", () => { video.remove(); }, true);
     video.src = v.archivo;
   })();
+
+  const maxAhorro = Math.max(0, ...COMBOS.map(ahorroCombo));
+  $("#maxAhorro").textContent = maxAhorro ? "Hasta " + maxAhorro + "%" : "Ahorro";
 
   pintarArma();
   pintarCarrito();

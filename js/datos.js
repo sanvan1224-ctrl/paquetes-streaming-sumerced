@@ -12,7 +12,7 @@ const CONFIG = {
   moneda: "COP",
   // true = muestra el aviso "precios de referencia" en la pagina.
   // Pasar a false cuando los precios ya sean los reales.
-  preciosDeEjemplo: true,
+  preciosDeEjemplo: false,
   // Descuento del "Arma tu combo" segun cuantos servicios elija el cliente.
   // { minimo de servicios: porcentaje de descuento }
   descuentosCombo: { 2: 5, 3: 10, 4: 15 },
@@ -32,14 +32,13 @@ const CONFIG = {
 /* ---------------------------------------------------------
    SERVICIOS INDIVIDUALES
    precio = valor por mes en pesos colombianos.
-   TODOS LOS PRECIOS SON DE EJEMPLO: CAMBIAR POR LOS REALES.
    --------------------------------------------------------- */
 const SERVICIOS = [
   {
     id: "netflix",
     nombre: "Netflix",
     plan: "Plan Estandar",
-    precio: 26900, // PRECIO DE EJEMPLO
+    precio: 15000,
     categoria: "Series y peliculas",
     detalle: "Series, peliculas y documentales. Activacion de la suscripcion mensual."
   },
@@ -47,7 +46,7 @@ const SERVICIOS = [
     id: "max",
     nombre: "HBO Max",
     plan: "Plan Basico",
-    precio: 23900, // PRECIO DE EJEMPLO
+    precio: 10000,
     categoria: "Series y peliculas",
     detalle: "Series originales, cine y franquicias. Suscripcion mensual."
   },
@@ -55,7 +54,7 @@ const SERVICIOS = [
     id: "vix",
     nombre: "ViX Premium",
     plan: "Plan mensual",
-    precio: 14900, // PRECIO DE EJEMPLO
+    precio: 10000,
     categoria: "Novelas y deportes",
     detalle: "Novelas, series en espanol y eventos deportivos."
   },
@@ -63,7 +62,7 @@ const SERVICIOS = [
     id: "paramount",
     nombre: "Paramount+",
     plan: "Plan mensual",
-    precio: 15900, // PRECIO DE EJEMPLO
+    precio: 10000,
     categoria: "Series y peliculas",
     detalle: "Peliculas de estreno, series y contenido infantil."
   },
@@ -71,7 +70,7 @@ const SERVICIOS = [
     id: "universal",
     nombre: "Universal+",
     plan: "Plan mensual",
-    precio: 14900, // PRECIO DE EJEMPLO
+    precio: 10000,
     categoria: "Series y peliculas",
     detalle: "Canales y series de entretenimiento en vivo y a la carta."
   },
@@ -80,7 +79,7 @@ const SERVICIOS = [
     // PENDIENTE: confirmar con el dueno si "Hot" es un paquete aparte.
     nombre: "Win Sports+",
     plan: "Plan mensual",
-    precio: 39900, // PRECIO DE EJEMPLO
+    precio: 20000,
     categoria: "Deportes",
     detalle: "Futbol colombiano en vivo: Liga, Torneo y Copa."
   },
@@ -88,7 +87,7 @@ const SERVICIOS = [
     id: "go",
     nombre: "DIRECTV GO",
     plan: "Plan basico",
-    precio: 49900, // PRECIO DE EJEMPLO
+    precio: 45000,
     categoria: "TV en vivo",
     detalle: "Canales de television en vivo por internet."
   }
@@ -97,44 +96,45 @@ const SERVICIOS = [
 /* ---------------------------------------------------------
    COMBOS ARMADOS
    servicios = lista de ids de arriba.
-   descuento = porcentaje que se resta a la suma de los precios.
+   precio = valor por mes del combo. El ahorro se calcula solo
+   comparando con la suma de los precios individuales.
    --------------------------------------------------------- */
 const COMBOS = [
   {
     id: "combo-cine",
     nombre: "Combo Cine",
     servicios: ["netflix", "max"],
-    descuento: 10,
+    precio: 25000, // precio por mes del combo
     detalle: "Las dos plataformas de series y peliculas mas pedidas."
   },
   {
     id: "combo-familia",
     nombre: "Combo Familia",
     servicios: ["netflix", "vix", "paramount"],
-    descuento: 12,
+    precio: 32000, // precio por mes del combo
     detalle: "Novelas, cine e infantiles para toda la casa."
   },
   {
     id: "combo-futbolero",
     nombre: "Combo Futbolero",
     servicios: ["winsports", "go"],
-    descuento: 10,
+    precio: 40000, // precio por mes del combo
     detalle: "Futbol colombiano y canales en vivo."
   },
   {
     id: "combo-entretenimiento",
     nombre: "Combo Entretenimiento",
     servicios: ["max", "paramount", "universal"],
-    descuento: 12,
+    precio: 27000, // precio por mes del combo
     detalle: "Tres catalogos de series y cine en un solo pago."
   },
   {
     id: "combo-total",
     nombre: "Combo Total Sumerced",
     servicios: ["netflix", "max", "vix", "paramount", "universal", "winsports", "go"],
-    descuento: 20,
+    precio: 85000, // precio por mes del combo
     destacado: true,
-    detalle: "Todos los servicios del catalogo con el mayor descuento."
+    detalle: "Todos los servicios del catalogo con el mayor ahorro."
   }
 ];
 

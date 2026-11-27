@@ -1,0 +1,341 @@
+/* Paquetes Streaming Sumerced - logica de la pagina
+   Los datos (precios, combos, WhatsApp) estan en js/datos.js */
+
+(function () {
+  "use strict";
+
+  const $ = (sel) => document.querySelector(sel);
+  const formato = new Intl.NumberFormat("es-CO", { style: "currency", currency: CONFIG.moneda, maximumFractionDigits: 0 });
+  const pesos = (n) => formato.format(n).replace(/ /g, " ");
+  const redondear = (n) => Math.round(n / 100) * 100;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const servicioPorId = (id) => SERVICIOS.find((s) => s.id === id);
+  const CLAVE_CARRITO = "pss-carrito";
+
+  /* ---------- Precios ---------- */
+  function sumaServicios(ids) {
+    return ids.reduce((t, id) => t + (servicioPorId(id) ? servicioPorId(id).precio : 0), 0);
+  }
+  function precioCombo(combo) {
+    return redondear(sumaServicios(combo.servicios) * (1 - combo.descuento / 100));
+  }
+  function descuentoPersonal(cantidad) {
+    let pct = 0;
+    Object.keys(CONFIG.descuentosCombo).map(Number).sort((a, b) => a - b).forEach((min) => {
+      if (cantidad >= min) pct = CONFIG.descuentosCombo[min];
+    });
+    return pct;
+  }
+  function nombresDe(ids) {
+    return ids.map((id) => servicioPorId(id) ? servicioPorId(id).nombre : id);
+  }
+
+  /* Convierte una linea del carrito en datos listos para mostrar.
+     Devuelve null si el producto ya no existe en datos.js */
+  function describir(linea) {
+    if (linea.tipo === "servicio") {
+      const s = servicioPorId(linea.ref);
+      if (!s) return null;
+      return { nombre: s.nombre, sub: s.plan, mensual: s.precio };
+    }
+    if (linea.tipo === "combo") {
+      const c = COMBOS.find((x) => x.id === linea.ref);
+      if (!c) return null;
+      return { nombre: c.nombre, sub: nombresDe(c.servicios).join(" + ") + ", -" + c.descuento + "%", mensual: precioCombo(c) };
+    }
+    if (linea.tipo === "personal") {
+      const ids = linea.servicios.filter(servicioPorId);
+      if (ids.length < 2) return null;
+      const pct = descuentoPersonal(ids.length);
+      return { nombre: "Combo personalizado", sub: nombresDe(ids).join(" + ") + ", -" + pct + "%", mensual: redondear(sumaServicios(ids) * (1 - pct / 100)) };
+    }
+    return null;
+  }
+
+  /* ---------- Carrito (se guarda en el navegador) ---------- */
+  let carrito = [];
+  try { carrito = JSON.parse(localStorage.getItem(CLAVE_CARRITO)) || []; } catch (e) { carrito = []; }
+  carrito = carrito.filter((l) => describir(l));
+
+  function guardar() {
+    try { localStorage.setItem(CLAVE_CARRITO, JSON.stringify(carrito)); } catch (e) { /* modo privado */ }
+  }
+
+  function agregar(linea) {
+    const existe = carrito.find((l) => l.clave === linea.clave);
+    if (existe) {
+      avisar("Ese producto ya esta en tu carrito");
+    } else {
+      carrito.push(Object.assign({ meses: CONFIG.meses[0] }, linea));
+      avisar("Agregado al carrito");
+    }
+    guardar();
+    pintarCarrito();
+    const b = $("#abrirCarrito");
+    b.classList.remove("salto"); void b.offsetWidth; b.classList.add("salto");
+  }
+
+  function totalCarrito() {
+    return carrito.reduce((t, l) => t + describir(l).mensual * l.meses, 0);
+  }
+
+  function pintarCarrito() {
+    const lista = $("#carritoItems");
+    lista.innerHTML = carrito.map((l, i) => {
+      const d = describir(l);
+      const opciones = CONFIG.meses.map((m) => '<option value="' + m + '"' + (m === l.meses ? " selected" : "") + ">" + m + (m === 1 ? " mes" : " meses") + "</option>").join("");
+      return '<li class="item">' +
+        '<span class="item__nombre">' + esc(d.nombre) + "</span>" +
+        '<span class="item__precio">' + pesos(d.mensual * l.meses) + "</span>" +
+        '<span class="item__sub">' + esc(d.sub) + " | " + pesos(d.mensual) + " por mes</span>" +
+        '<div class="item__controles">' +
+          '<label>Duracion <select data-meses="' + i + '" aria-label="Duracion de ' + esc(d.nombre) + '">' + opciones + "</select></label>" +
+          '<button type="button" class="quitar" data-quitar="' + i + '">Quitar</button>' +
+        "</div></li>";
+    }).join("");
+    const vacio = carrito.length === 0;
+    $("#carritoVacio").hidden = !vacio;
+    $("#formPedido").hidden = vacio;
+    $("#carritoTotal").textContent = pesos(totalCarrito());
+    $("#cuentaCarrito").textContent = carrito.length;
+  }
+
+  $("#carritoItems").addEventListener("change", (e) => {
+    const i = e.target.dataset.meses;
+    if (i === undefined) return;
+    carrito[i].meses = Number(e.target.value);
+    guardar();
+    pintarCarrito();
+  });
+  $("#carritoItems").addEventListener("click", (e) => {
+    const i = e.target.dataset.quitar;
+    if (i === undefined) return;
+    carrito.splice(Number(i), 1);
+    guardar();
+    pintarCarrito();
+    avisar("Producto quitado");
+  });
+  $("#vaciarCarrito").addEventListener("click", () => {
+    carrito = [];
+    guardar();
+    pintarCarrito();
+  });
+
+  /* ---------- Abrir y cerrar carrito ---------- */
+  const panel = $("#carrito"), velo = $("#velo"), botonAbrir = $("#abrirCarrito");
+  function abrirCarrito() {
+    panel.classList.add("abierto");
+    panel.setAttribute("aria-hidden", "false");
+    botonAbrir.setAttribute("aria-expanded", "true");
+    velo.hidden = false;
+    document.body.classList.add("sin-scroll");
+    $("#cerrarCarrito").focus();
+  }
+  function cerrarCarrito() {
+    panel.classList.remove("abierto");
+    panel.setAttribute("aria-hidden", "true");
+    botonAbrir.setAttribute("aria-expanded", "false");
+    velo.hidden = true;
+    document.body.classList.remove("sin-scroll");
+    botonAbrir.focus();
+  }
+  botonAbrir.addEventListener("click", abrirCarrito);
+  $("#cerrarCarrito").addEventListener("click", cerrarCarrito);
+  velo.addEventListener("click", cerrarCarrito);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel.classList.contains("abierto")) cerrarCarrito(); });
+
+  /* ---------- Catalogo ---------- */
+  function tarjetaServicio(s) {
+    return '<article class="tarjeta" data-tipo="individual">' +
+      '<span class="tarjeta__tipo">' + esc(s.categoria) + "</span>" +
+      "<h3>" + esc(s.nombre) + "</h3>" +
+      '<p class="tarjeta__plan">' + esc(s.plan) + "</p>" +
+      '<p class="tarjeta__detalle">' + esc(s.detalle) + "</p>" +
+      '<p class="precio"><span class="precio__valor">' + pesos(s.precio) + '</span><span class="precio__mes">/ mes</span></p>' +
+      '<button class="boton boton--principal boton--ancho" data-servicio="' + esc(s.id) + '">Agregar al carrito</button>' +
+      "</article>";
+  }
+  function tarjetaCombo(c) {
+    const normal = sumaServicios(c.servicios);
+    return '<article class="tarjeta tarjeta--combo' + (c.destacado ? " tarjeta--destacada" : "") + '" data-tipo="combo">' +
+      '<span class="tarjeta__tipo">' + (c.destacado ? "Mejor precio" : "Combo") + "</span>" +
+      "<h3>" + esc(c.nombre) + "</h3>" +
+      '<p class="tarjeta__detalle">' + esc(c.detalle) + "</p>" +
+      '<ul class="tarjeta__incluye" aria-label="Incluye">' + nombresDe(c.servicios).map((n) => "<li>" + esc(n) + "</li>").join("") + "</ul>" +
+      '<p class="precio"><span class="precio__valor">' + pesos(precioCombo(c)) + '</span><span class="precio__mes">/ mes</span>' +
+      '<span class="precio__antes">' + pesos(normal) + '</span><span class="precio__ahorro">-' + c.descuento + "%</span></p>" +
+      '<button class="boton boton--principal boton--ancho" data-combo="' + esc(c.id) + '">Agregar combo</button>' +
+      "</article>";
+  }
+  $("#catalogo").innerHTML = COMBOS.map(tarjetaCombo).join("") + SERVICIOS.map(tarjetaServicio).join("");
+
+  $("#catalogo").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.servicio) agregar({ clave: "s-" + b.dataset.servicio, tipo: "servicio", ref: b.dataset.servicio });
+    if (b.dataset.combo) agregar({ clave: "c-" + b.dataset.combo, tipo: "combo", ref: b.dataset.combo });
+  });
+
+  document.querySelectorAll(".filtro").forEach((f) => {
+    f.addEventListener("click", () => {
+      document.querySelectorAll(".filtro").forEach((x) => { x.classList.remove("activo"); x.setAttribute("aria-pressed", "false"); });
+      f.classList.add("activo");
+      f.setAttribute("aria-pressed", "true");
+      const filtro = f.dataset.filtro;
+      document.querySelectorAll("#catalogo .tarjeta").forEach((t) => {
+        t.hidden = filtro !== "todos" && t.dataset.tipo !== filtro;
+      });
+    });
+  });
+
+  /* ---------- Arma tu combo ---------- */
+  $("#armaOpciones").innerHTML = SERVICIOS.map((s) =>
+    '<label class="opcion"><input type="checkbox" value="' + esc(s.id) + '"><span><strong>' + esc(s.nombre) + "</strong><small>" + pesos(s.precio) + " / mes</small></span></label>"
+  ).join("");
+
+  function elegidos() {
+    return Array.from(document.querySelectorAll("#armaOpciones input:checked")).map((i) => i.value);
+  }
+  function pintarArma() {
+    const ids = elegidos();
+    const sub = sumaServicios(ids);
+    const pct = ids.length >= 2 ? descuentoPersonal(ids.length) : 0;
+    $("#armaLista").textContent = ids.length ? nombresDe(ids).join(" + ") : "Aun no eliges servicios.";
+    $("#armaSubtotal").textContent = pesos(sub);
+    $("#armaDescuento").textContent = pct + "%";
+    $("#armaTotal").textContent = pesos(redondear(sub * (1 - pct / 100)));
+    $("#armaAgregar").disabled = ids.length < 2;
+    const niveles = Object.keys(CONFIG.descuentosCombo).map(Number).sort((a, b) => a - b);
+    const siguiente = niveles.find((n) => n > ids.length);
+    let pista = "";
+    if (ids.length < 2) pista = "Elige al menos 2 servicios para tener descuento.";
+    else if (siguiente) pista = "Agrega " + (siguiente - ids.length) + " mas y obtienes " + CONFIG.descuentosCombo[siguiente] + "% de descuento.";
+    else pista = "Tienes el descuento maximo.";
+    $("#armaPista").textContent = pista;
+  }
+  $("#armaOpciones").addEventListener("change", pintarArma);
+  $("#armaAgregar").addEventListener("click", () => {
+    const ids = elegidos();
+    if (ids.length < 2) return;
+    const orden = ids.slice().sort();
+    agregar({ clave: "p-" + orden.join("-"), tipo: "personal", servicios: orden });
+    document.querySelectorAll("#armaOpciones input").forEach((i) => { i.checked = false; });
+    pintarArma();
+  });
+
+  /* ---------- Pedido por WhatsApp ---------- */
+  $("#campoPago").innerHTML = CONFIG.formasDePago.map((p) => "<option>" + esc(p) + "</option>").join("");
+
+  function textoPedido(datos) {
+    const lineas = carrito.map((l, i) => {
+      const d = describir(l);
+      return (i + 1) + ". " + d.nombre + " (" + d.sub + ") x " + l.meses + (l.meses === 1 ? " mes" : " meses") + ": " + pesos(d.mensual * l.meses);
+    });
+    const partes = [
+      "Hola, quiero hacer este pedido en " + CONFIG.nombre + ":",
+      "",
+      lineas.join("\n"),
+      "",
+      "Total estimado: " + pesos(totalCarrito()),
+      "",
+      "Nombre: " + datos.nombre
+    ];
+    if (datos.ciudad) partes.push("Ciudad: " + datos.ciudad);
+    partes.push("Forma de pago: " + datos.pago);
+    if (datos.nota) partes.push("Comentario: " + datos.nota);
+    partes.push("", "Quedo atento a la confirmacion. Gracias.");
+    return partes.join("\n");
+  }
+  /* En celular wa.me abre la app de WhatsApp directamente.
+     En computador se abre WhatsApp Web, que funciona sin instalar nada
+     (la primera vez pide escanear el codigo QR con el celular). */
+  const esCelular = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  function enlaceWhatsapp(texto, numero) {
+    const tel = numero === undefined ? CONFIG.whatsapp.replace(/\D/g, "") : numero;
+    const msg = encodeURIComponent(texto);
+    if (esCelular) return "https://wa.me/" + tel + "?text=" + msg;
+    return "https://web.whatsapp.com/send?" + (tel ? "phone=" + tel + "&" : "") + "text=" + msg;
+  }
+  /* En celular se va directo (la app de WhatsApp toma el control; asi tambien
+     funciona dentro de Instagram o Facebook, que bloquean ventanas nuevas).
+     En computador abre una pestana nueva; si el navegador la bloquea, va directo. */
+  function abrirWhatsapp(url) {
+    if (esCelular) { location.href = url; return; }
+    const ventana = window.open(url, "_blank");
+    if (ventana) ventana.opener = null;
+    else location.href = url;
+  }
+
+  $("#formPedido").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nombre = $("#campoNombre").value.trim();
+    if (!carrito.length) return;
+    if (!nombre) {
+      $("#errorPedido").textContent = "Escribe tu nombre para enviar el pedido.";
+      $("#campoNombre").focus();
+      return;
+    }
+    $("#errorPedido").textContent = "";
+    const url = enlaceWhatsapp(textoPedido({
+      nombre: nombre,
+      ciudad: $("#campoCiudad").value.trim(),
+      pago: $("#campoPago").value,
+      nota: $("#campoNota").value.trim()
+    }));
+    abrirWhatsapp(url);
+  });
+
+  /* Compartir en el estado de WhatsApp: en celular abre el menu de compartir
+     (alli se elige WhatsApp y luego "Mi estado"). En computador abre WhatsApp
+     con el texto listo para enviar o copiar. */
+  function textoPromo() {
+    const top = COMBOS.slice().sort((a, b) => b.descuento - a.descuento)[0];
+    return CONFIG.nombre + ": planes y combos de streaming (" + SERVICIOS.map((s) => s.nombre).join(", ") + ")." +
+      (top ? " " + top.nombre + " con " + top.descuento + "% de descuento." : "") +
+      " Pide en linea: " + location.href.split("#")[0];
+  }
+  $("#compartirEstado").addEventListener("click", async () => {
+    const texto = textoPromo();
+    if (navigator.share) {
+      try { await navigator.share({ title: CONFIG.nombre, text: texto }); return; }
+      catch (err) { if (err && err.name === "AbortError") return; }
+    }
+    abrirWhatsapp(enlaceWhatsapp(texto, ""));
+  });
+
+  $("#flotanteWhatsapp").href = enlaceWhatsapp("Hola, quiero informacion sobre los planes de " + CONFIG.nombre + ".");
+
+  /* ---------- Preguntas y detalles ---------- */
+  $("#listaPreguntas").innerHTML = PREGUNTAS.map((q) => "<details><summary>" + esc(q.p) + "</summary><p>" + esc(q.r) + "</p></details>").join("");
+  $("#avisoPrecios").hidden = !CONFIG.preciosDeEjemplo;
+  $("#anio").textContent = new Date().getFullYear();
+
+  let temporizador;
+  function avisar(msg) {
+    const a = $("#aviso");
+    a.textContent = msg;
+    a.classList.add("visible");
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => a.classList.remove("visible"), 1800);
+  }
+
+  /* ---------- Video de fondo de la portada ---------- */
+  (function () {
+    const v = CONFIG.videoFondo;
+    const video = $("#videoFondo");
+    if (!v || !v.archivo || !video) return;
+    const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    video.addEventListener("loadeddata", () => {
+      video.hidden = false;
+      video.closest(".portada").classList.add("con-video");
+      if (v.credito) { $("#creditoVideo").textContent = v.credito; $("#creditoVideo").hidden = false; }
+      if (quieto) video.pause(); else video.play().catch(() => {});
+    });
+    // Si el archivo no existe, se queda el fondo verde sin mostrar error.
+    video.addEventListener("error", () => { video.remove(); }, true);
+    video.src = v.archivo;
+  })();
+
+  pintarArma();
+  pintarCarrito();
+})();

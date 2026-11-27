@@ -102,6 +102,7 @@
     $("#carritoVacio").hidden = !vacio;
     $("#formPedido").hidden = vacio;
     $("#carritoTotal").textContent = pesos(totalCarrito());
+    if (typeof pintarNequi === "function") pintarNequi();
     $("#cuentaCarrito").textContent = carrito.length;
   }
 
@@ -237,6 +238,24 @@
   /* ---------- Pedido por WhatsApp ---------- */
   $("#campoPago").innerHTML = CONFIG.formasDePago.map((p) => "<option>" + esc(p) + "</option>").join("");
 
+  /* ---------- Pago por Nequi ---------- */
+  const nequi = CONFIG.nequi || {};
+  const digitosNequi = String(nequi.numero || "").replace(/\D/g, "");
+  const numeroNequi = digitosNequi.length === 10 ? digitosNequi.slice(0, 3) + " " + digitosNequi.slice(3, 6) + " " + digitosNequi.slice(6) : digitosNequi;
+  function esNequi(pago) { return /nequi/i.test(pago) && digitosNequi !== ""; }
+  $("#nequiNumero").textContent = numeroNequi;
+  if (nequi.titular) { $("#nequiTitular").textContent = "A nombre de: " + nequi.titular; $("#nequiTitular").hidden = false; }
+  if (String(nequi.enlace || "").indexOf("https://") === 0) { $("#enlaceNequi").href = nequi.enlace; $("#enlaceNequi").hidden = false; }
+  function pintarNequi() {
+    $("#pagoNequi").hidden = !esNequi($("#campoPago").value);
+    $("#nequiTotal").textContent = pesos(totalCarrito());
+  }
+  $("#campoPago").addEventListener("change", pintarNequi);
+  $("#copiarNequi").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(digitosNequi); avisar("Numero Nequi copiado"); }
+    catch (err) { window.prompt("Numero Nequi:", digitosNequi); }
+  });
+
   function textoPedido(datos) {
     const lineas = carrito.map((l, i) => {
       const d = describir(l);
@@ -253,6 +272,7 @@
     ];
     if (datos.ciudad) partes.push("Ciudad: " + datos.ciudad);
     partes.push("Forma de pago: " + datos.pago);
+    if (esNequi(datos.pago)) partes.push("Pago por Nequi al " + numeroNequi + ". Envio el comprobante por este chat.");
     if (datos.nota) partes.push("Comentario: " + datos.nota);
     partes.push("", "Quedo atento a la confirmacion. Gracias.");
     return partes.join("\n");
@@ -267,7 +287,7 @@
     if (esCelular) return "https://wa.me/" + tel + "?text=" + msg;
     return "https://web.whatsapp.com/send?" + (tel ? "phone=" + tel + "&" : "") + "text=" + msg;
   }
-  const telefono = CONFIG.whatsapp.replace(/D/g, "");
+  const telefono = CONFIG.whatsapp.replace(/\D/g, "");
   function enlaceApp(texto) { return "https://wa.me/" + telefono + "?text=" + encodeURIComponent(texto); }
   function enlaceWeb(texto) { return "https://web.whatsapp.com/send?phone=" + telefono + "&text=" + encodeURIComponent(texto); }
   // Numero visible en la pagina, ejemplo 573136781332 -> 313 678 1332
@@ -380,4 +400,5 @@
 
   pintarArma();
   pintarCarrito();
+  pintarNequi();
 })();

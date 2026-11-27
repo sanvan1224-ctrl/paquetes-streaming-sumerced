@@ -144,6 +144,15 @@
         <label>Forma de pago preferida
           <select id="campoPago" name="pago"></select>
         </label>
+        <div class="pago-nequi" id="pagoNequi" hidden>
+          <p class="pago-nequi__titulo">Paga por Nequi</p>
+          <p>Envia <strong id="nequiTotal">$0</strong> al numero:</p>
+          <p class="pago-nequi__numero" id="nequiNumero"></p>
+          <p class="pago-nequi__titular" id="nequiTitular" hidden></p>
+          <button type="button" class="boton boton--borde-oscuro boton--ancho" id="copiarNequi">Copiar numero Nequi</button>
+          <a class="boton boton--principal boton--ancho" id="enlaceNequi" href="#" target="_blank" rel="noopener" hidden>Pagar con Nequi</a>
+          <p class="pago-nequi__nota">Despues de pagar, envia el pedido por WhatsApp y adjunta el comprobante.</p>
+        </div>
         <label>Comentario (opcional)
           <textarea id="campoNota" name="nota" rows="2" maxlength="200"></textarea>
         </label>

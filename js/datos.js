@@ -26,6 +26,15 @@ const CONFIG = {
     credito: ""
   },
   // Formas de pago que se ofrecen (solo texto; el pago se acuerda por WhatsApp).
+  // Pago por Nequi: numero que recibe el pago.
+  // titular = nombre que ve el cliente al enviar (opcional, ayuda a dar confianza).
+  // enlace = si la app de Nequi le da un enlace de cobro, pegarlo aqui
+  //          y aparece el boton "Pagar con Nequi". Dejar "" si no tiene.
+  nequi: {
+    numero: "3136781332",
+    titular: "",
+    enlace: ""
+  },
   formasDePago: ["Nequi", "Daviplata", "Transferencia bancaria", "Efectivo / punto de pago"]
 };
 
@@ -169,7 +178,7 @@ const PREGUNTAS = [
   },
   {
     p: "Como pago?",
-    r: "Cuando envias el pedido por WhatsApp te confirmamos el total y te damos los datos de pago (Nequi, Daviplata, transferencia o punto de pago). Esta pagina no pide ni guarda datos de tarjetas o cuentas bancarias."
+    r: "Cuando envias el pedido por WhatsApp te confirmamos el total y te confirmamos el pago. Por Nequi puedes enviar al 313 678 1332 y mandarnos el comprobante por WhatsApp. Tambien recibimos Daviplata, transferencia o punto de pago. Esta pagina no pide ni guarda datos de tarjetas o cuentas bancarias."
   },
   {
     p: "Cuanto tarda la activacion?",

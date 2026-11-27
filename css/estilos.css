@@ -184,6 +184,14 @@ button { font: inherit; cursor: pointer; }
 .numero-whatsapp { font-weight: 800; color: var(--verde-700); white-space: nowrap; }
 .pie__numero { color: var(--blanco); }
 
+.pago-nequi { margin: 0 0 .9rem; padding: 1rem; border-radius: 12px; background: var(--turquesa-claro); border: 1px solid var(--borde); font-size: .92rem; }
+.pago-nequi p { margin-bottom: .5rem; }
+.pago-nequi__titulo { font-weight: 800; font-size: 1.05rem; color: var(--verde-900); }
+.pago-nequi__numero { font-size: 1.7rem; font-weight: 800; letter-spacing: .04em; color: var(--verde-900); }
+.pago-nequi__titular { color: var(--texto-suave); }
+.pago-nequi .boton { padding: .6rem 1rem; margin-bottom: .45rem; }
+.pago-nequi__nota { font-size: .82rem; color: var(--texto-suave); margin: .3rem 0 0 !important; }
+
 /* Boton flotante */
 .flotante { position: fixed; right: 1rem; bottom: 1rem; width: 58px; height: 58px; border-radius: 50%; background: var(--whatsapp); color: var(--blanco); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.25); z-index: 20; }
 

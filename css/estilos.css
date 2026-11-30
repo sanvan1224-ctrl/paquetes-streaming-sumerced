@@ -225,3 +225,7 @@ body.sin-scroll { overflow: hidden; }
   * { transition: none !important; animation: none !important; }
   html { scroll-behavior: auto; }
 }
+
+/* Animaciones (Lenis controla el desplazamiento suave) */
+html.lenis { scroll-behavior: auto; }
+.portada.con-vanta { background: var(--verde-900); }

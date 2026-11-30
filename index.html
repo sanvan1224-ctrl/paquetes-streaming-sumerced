@@ -38,6 +38,7 @@
       <video class="portada__video" id="videoFondo" autoplay muted loop playsinline preload="metadata" aria-hidden="true" hidden></video>
       <p class="portada__credito" id="creditoVideo" hidden></p>
       <div class="contenedor portada__contenido">
+        <div class="portada__info">
         <p class="etiqueta">Planes y combos de streaming en Colombia</p>
         <h1>Tus plataformas favoritas en un solo pedido</h1>
         <p class="portada__texto">Elige planes individuales o combos con descuento, arma el tuyo y envia el pedido por WhatsApp. Pagas facil y te ayudamos con la activacion.</p>
@@ -50,6 +51,19 @@
           <li><strong id="maxAhorro">Ahorro</strong> en combos</li>
           <li><strong>Pedido</strong> por WhatsApp</li>
         </ul>
+        </div>
+        <!-- Foto ilustrativa de Unsplash (licencia libre). Sin logos ni contenido de las plataformas. -->
+        <figure class="portada__imagen">
+          <img src="https://images.unsplash.com/photo-1758687125692-b36a70f13004?auto=format&fit=crop&q=70&w=900"
+               srcset="https://images.unsplash.com/photo-1758687125692-b36a70f13004?auto=format&fit=crop&q=70&w=600 600w, https://images.unsplash.com/photo-1758687125692-b36a70f13004?auto=format&fit=crop&q=70&w=900 900w, https://images.unsplash.com/photo-1758687125692-b36a70f13004?auto=format&fit=crop&q=70&w=1300 1300w"
+               sizes="(min-width: 900px) 45vw, 100vw"
+               alt="Padre e hijo en el sofa viendo television con control remoto y palomitas"
+               width="900" height="506" fetchpriority="high" decoding="async"
+               onerror="this.closest('figure').remove()">
+          <ul class="portada__generos" aria-label="Que puedes ver">
+            <li>Series</li><li>Peliculas</li><li>Novelas</li><li>Futbol en vivo</li><li>TV en vivo</li>
+          </ul>
+        </figure>
       </div>
     </section>
 

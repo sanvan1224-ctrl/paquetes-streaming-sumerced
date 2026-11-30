@@ -68,7 +68,7 @@
   }
 
   // Portada: aparece por partes.
-  gsap.from(".portada__contenido > *", {
+  gsap.from(".portada__info > *, .portada__imagen", {
     y: 28, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.12, clearProps: "transform,opacity"
   });
 

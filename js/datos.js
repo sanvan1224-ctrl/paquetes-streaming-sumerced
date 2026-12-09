@@ -125,7 +125,7 @@ const SERVICIOS = [
   {
     id: "winsports",
     foto: "1629217855633-79a6925d6c47", // foto de Unsplash (licencia libre)
-    // PENDIENTE: confirmar con el dueno si "Hot" es un paquete aparte.
+    // "Hot" es un paquete aparte y no se muestra en esta pagina (se atiende por WhatsApp).
     nombre: "Win Sports+",
     plan: "Plan mensual",
     precio: 20000,

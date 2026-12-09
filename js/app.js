@@ -647,6 +647,42 @@
     pintar();
   })();
 
+  /* ---------- App instalable (celular y PC) ---------- */
+  (function () {
+    const boton = $("#botonInstalar"), guia = $("#guiaInstalar");
+    if (!boton) return;
+    const instalada = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    let pedido = null;
+
+    // Chrome, Edge, Samsung Internet, Opera (Android y PC): boton propio.
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      pedido = e;
+      if (!instalada) boton.hidden = false;
+    });
+    window.addEventListener("appinstalled", () => { boton.hidden = true; pedido = null; avisar("App instalada"); });
+
+    // iPhone y iPad (Safari): se instala desde Compartir, se muestra la guia.
+    if (esIOS && !instalada) boton.hidden = false;
+
+    boton.addEventListener("click", () => {
+      if (pedido) {
+        pedido.prompt();
+        pedido.userChoice.finally(() => { pedido = null; boton.hidden = true; });
+      } else if (esIOS) {
+        guia.hidden = false;
+        $("#cerrarGuia").focus();
+      }
+    });
+    $("#cerrarGuia").addEventListener("click", () => { guia.hidden = true; boton.focus(); });
+
+    // Service worker: permite instalar y abrir sin conexion.
+    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+      window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+    }
+  })();
+
   pintarArma();
   pintarCarrito();
   pintarNequi();

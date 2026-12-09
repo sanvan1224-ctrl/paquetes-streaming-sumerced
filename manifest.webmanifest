@@ -1,0 +1,20 @@
+{
+  "name": "Paquetes Streaming Sumerced",
+  "short_name": "Sumerced",
+  "description": "Planes y combos de streaming en Colombia. Pide por WhatsApp y paga facil.",
+  "lang": "es-CO",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f3d3e",
+  "theme_color": "#0f3d3e",
+  "categories": ["entertainment", "shopping"],
+  "icons": [
+    { "src": "img/iconos/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/iconos/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/iconos/icono-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "img/iconos/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -426,6 +426,17 @@
       imgPortada.src = base + "900";
       imgPortada.alt = navidad.textoFotoPortada || "";
     }
+    // Foto de fondo de la portada (si no carga, queda el fondo animado).
+    if (navidad.fondoPortada) {
+      const portada = $(".portada");
+      portada.classList.add("con-foto");
+      // Ruta completa: una variable CSS se resolveria desde la carpeta css/.
+      const rutaFondo = new URL(navidad.fondoPortada, location.href).href;
+      portada.style.setProperty("--fondo-portada", 'url("' + rutaFondo.replace(/"/g, "%22") + '")');
+      const prueba = new Image();
+      prueba.onerror = () => portada.classList.remove("con-foto");
+      prueba.src = navidad.fondoPortada;
+    }
     // Nieve suave en la portada (se oculta si el usuario pide menos movimiento).
     const nieve = document.createElement("div");
     nieve.className = "nieve";

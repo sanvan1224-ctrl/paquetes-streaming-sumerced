@@ -294,3 +294,20 @@ body.navidad .pie { background: var(--pino); }
   .tarjeta, .tarjeta__marco .tarjeta__foto { transition: none; }
   .tarjeta:hover, .tarjeta:hover .tarjeta__marco .tarjeta__foto { transform: none; }
 }
+
+/* Foto de fondo de la portada en Navidad (CONFIG.navidad.fondoPortada) */
+body.navidad .portada.con-foto {
+  background:
+    linear-gradient(180deg, rgba(11,51,36,.72) 0%, rgba(11,51,36,.35) 45%, rgba(11,51,36,.72) 100%),
+    var(--fondo-portada) center 45% / cover no-repeat,
+    var(--pino);
+}
+@media (min-width: 900px) {
+  body.navidad .portada.con-foto {
+    background:
+      linear-gradient(90deg, rgba(11,51,36,.85) 0%, rgba(11,51,36,.45) 42%, rgba(11,51,36,.05) 100%),
+      var(--fondo-portada) center 40% / cover no-repeat,
+      var(--pino);
+  }
+}
+body.navidad .portada.con-foto h1, body.navidad .portada.con-foto .portada__texto { text-shadow: 0 2px 10px rgba(0,0,0,.55); }

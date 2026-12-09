@@ -13,7 +13,7 @@
   /* ---------- Fondo animado de la portada (Vanta NET) ---------- */
   const portada = document.querySelector(".portada");
   let fondo = null;
-  if (portada && window.VANTA && window.VANTA.NET && window.THREE && !portada.classList.contains("con-video")) {
+  if (portada && window.VANTA && window.VANTA.NET && window.THREE && !portada.classList.contains("con-video") && !portada.classList.contains("con-foto")) {
     try {
       const angosto = window.innerWidth < 640;
       const enNavidad = document.body.classList.contains("navidad");

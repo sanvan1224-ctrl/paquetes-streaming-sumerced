@@ -47,6 +47,9 @@ const CONFIG = {
     mensaje: "Esta Navidad regala entretenimiento: elige un plan o combo para tu familia.",
     fotoPortada: "1652363038933-8589f5bb8249", // foto de Unsplash (licencia libre)
     textoFotoPortada: "Pareja con gorro navideno abriendo regalos frente al televisor y el arbol de Navidad",
+    // Imagen de fondo de la portada (alumbrado navideno del Puente de Boyaca).
+    // Dejar "" para usar el fondo animado.
+    fondoPortada: "img/fondo-navidad-boyaca.webp",
     despedida: "Felices fiestas te desea Paquetes Streaming Sumerced"
   }
 };

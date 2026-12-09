@@ -76,6 +76,10 @@
           <a href="#planes" class="boton boton--claro">Ver planes</a>
           <a href="#arma" class="boton boton--borde">Arma tu combo</a>
         </div>
+        <div class="portada__elige">
+          <p class="portada__elige-titulo" id="tituloElige">Elige tu plataforma y mira su plan y sus combos:</p>
+          <div class="elige" id="eligePlataforma" role="group" aria-labelledby="tituloElige"></div>
+        </div>
         <ul class="portada__datos">
           <li><strong>7</strong> servicios</li>
           <li><strong id="maxAhorro">Ahorro</strong> en combos</li>
@@ -134,6 +138,10 @@
           <button class="filtro activo" data-filtro="todos" aria-pressed="true">Todos</button>
           <button class="filtro" data-filtro="individual" aria-pressed="false">Individuales</button>
           <button class="filtro" data-filtro="combo" aria-pressed="false">Combos</button>
+        </div>
+        <div class="aviso-plataforma" id="avisoPlataforma" role="status" hidden>
+          <span id="avisoPlataformaTexto"></span>
+          <button type="button" class="enlace" id="verTodoCatalogo">Ver todo el catalogo</button>
         </div>
         <div class="rejilla" id="catalogo" aria-live="polite"></div>
       </div>

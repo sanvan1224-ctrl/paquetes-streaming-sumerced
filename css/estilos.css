@@ -412,3 +412,15 @@ body.navidad .boton-instalar { border-color: var(--dorado); color: var(--dorado)
 .flotante { bottom: 6rem; }
 /* Espacio al final del carrito para que el letrero de Netlify no tape los botones */
 .carrito__cuerpo { padding-bottom: 6rem; }
+
+/* ===== Elegir plataforma desde la portada ===== */
+.portada__elige { margin: .25rem 0 1.4rem; }
+.portada__elige-titulo { margin: 0 0 .55rem; font-size: .95rem; font-weight: 700; }
+.elige { display: flex; flex-wrap: wrap; gap: .45rem; }
+.elige button { padding: .5rem .95rem; border-radius: 99px; border: 2px solid rgba(255,255,255,.55); background: rgba(0,0,0,.25); color: #fff; font-weight: 700; font-size: .9rem; cursor: pointer; backdrop-filter: blur(3px); transition: background .2s, color .2s, border-color .2s; }
+.elige button:hover, .elige button[aria-pressed="true"] { background: #fff; color: var(--verde-900); border-color: #fff; }
+body.navidad .elige button:hover, body.navidad .elige button[aria-pressed="true"] { background: var(--dorado); border-color: var(--dorado); color: #2b1a00; }
+.aviso-plataforma { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin: 0 0 1rem; padding: .75rem 1rem; border-radius: 12px; background: var(--turquesa-claro); color: var(--verde-900); font-weight: 700; }
+body.navidad .aviso-plataforma { background: #fde2e4; color: var(--rojo-oscuro); }
+.aviso-plataforma .enlace { font-weight: 700; color: inherit; }
+@media (prefers-reduced-motion: reduce) { .elige button { transition: none; } }

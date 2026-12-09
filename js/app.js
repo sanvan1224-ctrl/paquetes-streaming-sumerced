@@ -161,7 +161,7 @@
     return '<div class="tarjeta__marco"><img class="tarjeta__foto" src="' + base + '640" srcset="' + base + '400 400w, ' + base + '640 640w, ' + base + '960 960w" sizes="(min-width: 900px) 360px, (min-width: 640px) 50vw, 100vw" alt="" loading="lazy" decoding="async" width="640" height="360" onerror="this.parentNode.remove()"></div>';
   }
   function tarjetaServicio(s) {
-    return '<article class="tarjeta" data-tipo="individual">' + foto(s) +
+    return '<article class="tarjeta" data-tipo="individual" data-servicios="' + esc(s.id) + '">' + foto(s) +
       '<span class="tarjeta__tipo">' + esc(s.categoria) + "</span>" +
       "<h3>" + esc(s.nombre) + "</h3>" +
       '<p class="tarjeta__plan">' + esc(s.plan) + "</p>" +
@@ -172,7 +172,7 @@
   }
   function tarjetaCombo(c) {
     const normal = sumaServicios(c.servicios);
-    return '<article class="tarjeta tarjeta--combo' + (c.destacado ? " tarjeta--destacada" : "") + '" data-tipo="combo">' + foto(c) +
+    return '<article class="tarjeta tarjeta--combo' + (c.destacado ? " tarjeta--destacada" : "") + '" data-tipo="combo" data-servicios="' + esc(c.servicios.join(" ")) + '">' + foto(c) +
       (navidad ? '<span class="tarjeta__regalo">Ideal para regalar</span>' : "") +
       '<span class="tarjeta__tipo">' + (c.destacado ? "Mejor precio" : "Combo") + "</span>" +
       "<h3>" + esc(c.nombre) + "</h3>" +
@@ -330,12 +330,68 @@
     $("#que-ver").hidden = false;
   })();
 
+  /* ---------- Elegir plataforma desde la portada ---------- */
+  // Al tocar una plataforma, el catalogo muestra su plan individual y los
+  // combos que la incluyen, y la pagina baja hasta alli.
+  let plataformaElegida = null;
+  function mostrarPlataforma(id) {
+    const s = servicioPorId(id);
+    if (!s) return;
+    plataformaElegida = id;
+    document.querySelectorAll(".filtro").forEach((x) => {
+      const todos = x.dataset.filtro === "todos";
+      x.classList.toggle("activo", todos);
+      x.setAttribute("aria-pressed", todos ? "true" : "false");
+    });
+    document.querySelectorAll("#eligePlataforma button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.id === id ? "true" : "false"));
+    const cat = $("#catalogo");
+    const tarjetas = [...cat.querySelectorAll(".tarjeta")];
+    const individual = tarjetas.filter((t) => t.dataset.tipo === "individual" && t.dataset.servicios === id);
+    const combos = tarjetas.filter((t) => t.dataset.tipo === "combo" && t.dataset.servicios.split(" ").indexOf(id) > -1);
+    tarjetas.forEach((t) => { t.hidden = individual.indexOf(t) === -1 && combos.indexOf(t) === -1; });
+    // Primero el plan individual y luego los combos que lo traen.
+    individual.concat(combos).forEach((t) => cat.appendChild(t));
+    $("#avisoPlataformaTexto").textContent = combos.length
+      ? s.nombre + ": plan individual y " + combos.length + (combos.length === 1 ? " combo que lo incluye." : " combos que lo incluyen.")
+      : s.nombre + ": plan individual.";
+    $("#avisoPlataforma").hidden = false;
+    if (window.gsap) window.gsap.to(individual.concat(combos), { opacity: 1, y: 0, duration: 0.4, overwrite: true, clearProps: "transform" });
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    // Baja al catalogo usando el enlace del menu (respeta el desplazamiento suave).
+    const ir = document.querySelector('.menu a[href="#planes"]');
+    if (ir) ir.click(); else $("#planes").scrollIntoView();
+  }
+  function verTodoCatalogo() {
+    plataformaElegida = null;
+    $("#avisoPlataforma").hidden = true;
+    document.querySelectorAll("#eligePlataforma button").forEach((b) => b.setAttribute("aria-pressed", "false"));
+    const cat = $("#catalogo");
+    // Orden original: combos y luego planes individuales.
+    COMBOS.concat([]).forEach((c) => { const t = cat.querySelector('[data-tipo="combo"] [data-combo="' + c.id + '"]'); if (t) cat.appendChild(t.closest(".tarjeta")); });
+    SERVICIOS.forEach((s) => { const t = cat.querySelector('[data-servicio="' + s.id + '"]'); if (t) cat.appendChild(t.closest(".tarjeta")); });
+    cat.querySelectorAll(".tarjeta").forEach((t) => { t.hidden = false; });
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+  }
+  (function () {
+    const caja = $("#eligePlataforma");
+    if (!caja) return;
+    caja.innerHTML = SERVICIOS.map((s) =>
+      '<button type="button" data-id="' + esc(s.id) + '" aria-pressed="false">' + esc(s.nombre) + "</button>"
+    ).join("");
+    caja.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-id]");
+      if (b) mostrarPlataforma(b.dataset.id);
+    });
+    $("#verTodoCatalogo").addEventListener("click", verTodoCatalogo);
+  })();
+
   document.querySelectorAll(".filtro").forEach((f) => {
     f.addEventListener("click", () => {
       document.querySelectorAll(".filtro").forEach((x) => { x.classList.remove("activo"); x.setAttribute("aria-pressed", "false"); });
       f.classList.add("activo");
       f.setAttribute("aria-pressed", "true");
       const filtro = f.dataset.filtro;
+      if (plataformaElegida) verTodoCatalogo();
       document.querySelectorAll("#catalogo .tarjeta").forEach((t) => {
         t.hidden = filtro !== "todos" && t.dataset.tipo !== filtro;
       });

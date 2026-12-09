@@ -192,6 +192,61 @@
     if (b.dataset.combo) agregar({ clave: "c-" + b.dataset.combo, tipo: "combo", ref: b.dataset.combo });
   });
 
+  /* ---------- Tendencias (fila numerada) y motivos ---------- */
+  (function () {
+    if (typeof TENDENCIAS === "undefined" || !TENDENCIAS.ids || !TENDENCIAS.ids.length) return;
+    const items = TENDENCIAS.ids.map((id) => {
+      const s = servicioPorId(id);
+      if (s) return { id, tipo: "servicio", clave: "s-" + id, nombre: s.nombre, sub: s.categoria, precio: s.precio, foto: s.foto };
+      const c = COMBOS.find((x) => x.id === id);
+      if (c) return { id, tipo: "combo", clave: "c-" + id, nombre: c.nombre, sub: ahorroCombo(c) ? "Ahorras " + ahorroCombo(c) + "%" : nombresDe(c.servicios).join(" + "), precio: c.precio, foto: (navidad && c.fotoNavidad) || c.foto };
+      return null;
+    }).filter(Boolean);
+    if (!items.length) return;
+    $("#tituloTendencias").textContent = TENDENCIAS.titulo || "Tendencias";
+    $("#listaTendencias").innerHTML = items.map((it, i) => {
+      const base = "https://images.unsplash.com/photo-" + encodeURIComponent(it.foto) + "?auto=format&fit=crop&q=75&w=";
+      return '<li class="top__item">' +
+        '<span class="top__numero" aria-hidden="true">' + (i + 1) + "</span>" +
+        '<div class="top__tarjeta">' +
+          (it.foto ? '<img src="' + base + '360&h=480" srcset="' + base + "240&h=320 240w, " + base + "360&h=480 360w, " + base + '540&h=720 540w" sizes="200px" alt="" loading="lazy" decoding="async" width="360" height="480" onerror="this.remove()">' : "") +
+          '<div class="top__info">' +
+            '<span class="solo-lector">Puesto ' + (i + 1) + ": </span>" +
+            "<h3>" + esc(it.nombre) + "</h3>" +
+            "<p>" + esc(it.sub) + "</p>" +
+            '<p class="top__precio">' + pesos(it.precio) + " <small>/ mes</small></p>" +
+            '<button type="button" class="top__agregar" data-tipo="' + it.tipo + '" data-id="' + esc(it.id) + '">Agregar</button>' +
+          "</div>" +
+        "</div></li>";
+    }).join("");
+    $("#listaTendencias").addEventListener("click", (e) => {
+      const b = e.target.closest(".top__agregar");
+      if (!b) return;
+      const tipo = b.dataset.tipo;
+      agregar({ clave: (tipo === "combo" ? "c-" : "s-") + b.dataset.id, tipo, ref: b.dataset.id });
+    });
+    const fila = $("#listaTendencias");
+    const mover = (dir) => fila.scrollBy({ left: dir * fila.clientWidth * 0.8, behavior: "smooth" });
+    $("#topAnterior").addEventListener("click", () => mover(-1));
+    $("#topSiguiente").addEventListener("click", () => mover(1));
+
+    const iconos = {
+      whatsapp: '<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Z"/>',
+      qr: '<path d="M3 3h8v8H3V3Zm2 2v4h4V5H5Zm8-2h8v8h-8V3Zm2 2v4h4V5h-4ZM3 13h8v8H3v-8Zm2 2v4h4v-4H5Zm8-2h2v2h-2v-2Zm2 2h2v2h-2v-2Zm2-2h4v2h-2v2h-2v-4Zm-4 4h2v4h-2v-4Zm4 2h4v2h-4v-2Zm2-2h2v2h-2v-2Z"/>',
+      descuento: '<path d="M21.4 11.6 12.4 2.6A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .5.2 1 .6 1.4l9 9a2 2 0 0 0 2.8 0l7-7a2 2 0 0 0 0-2.8ZM6.5 8A1.5 1.5 0 1 1 6.5 5a1.5 1.5 0 0 1 0 3Z"/>',
+      ayuda: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 17h-2v-2h2v2Zm2.1-7.7-.9.9A3.4 3.4 0 0 0 13 15h-2v-.5c0-1.1.4-2.1 1.2-2.8l1.2-1.3A2 2 0 1 0 10 9H8a4 4 0 1 1 7.1 2.3Z"/>'
+    };
+    if (typeof MOTIVOS !== "undefined" && MOTIVOS.length) {
+      $("#listaMotivos").innerHTML = MOTIVOS.map((m) =>
+        '<article class="motivo"><h3>' + esc(m.titulo) + "</h3><p>" + esc(m.texto) + "</p>" +
+        '<svg class="motivo__icono" viewBox="0 0 24 24" aria-hidden="true">' + (iconos[m.icono] || iconos.ayuda) + "</svg></article>"
+      ).join("");
+    } else {
+      $(".motivos__titulo").remove();
+    }
+    $("#tendencias").hidden = false;
+  })();
+
   document.querySelectorAll(".filtro").forEach((f) => {
     f.addEventListener("click", () => {
       document.querySelectorAll(".filtro").forEach((x) => { x.classList.remove("activo"); x.setAttribute("aria-pressed", "false"); });

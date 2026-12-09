@@ -78,7 +78,7 @@
   if (lenis) lenis.on("scroll", ST.update);
 
   // Titulos, tarjetas, pasos y preguntas entran al bajar.
-  const piezas = ".seccion h2, .seccion__intro, #catalogo .tarjeta, .arma__opciones > *, .arma__resumen, .pasos li, .preguntas details";
+  const piezas = ".top__item, .motivo, .seccion h2, .seccion__intro, #catalogo .tarjeta, .arma__opciones > *, .arma__resumen, .pasos li, .preguntas details";
   gsap.set(piezas, { opacity: 0, y: 36 });
   ST.batch(piezas, {
     start: "top 92%",

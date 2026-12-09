@@ -19,6 +19,7 @@
         <span class="marca__texto">Paquetes Streaming <strong>Sumerced</strong></span>
       </a>
       <nav class="menu" aria-label="Principal">
+        <a href="#tendencias">Tendencias</a>
         <a href="#planes">Planes</a>
         <a href="#arma">Arma tu combo</a>
         <a href="#como">Como comprar</a>
@@ -70,6 +71,21 @@
     <div class="contenedor">
       <p class="aviso-precios" id="avisoPrecios" hidden>Precios de referencia. El valor final se confirma por WhatsApp antes de pagar.</p>
     </div>
+
+    <section id="tendencias" class="seccion seccion--oscura" aria-labelledby="tituloTendencias" hidden>
+      <div class="contenedor">
+        <div class="top__cabeza">
+          <h2 id="tituloTendencias">Tendencias</h2>
+          <div class="top__flechas">
+            <button type="button" class="top__flecha" id="topAnterior" aria-label="Ver anteriores">&#8249;</button>
+            <button type="button" class="top__flecha" id="topSiguiente" aria-label="Ver siguientes">&#8250;</button>
+          </div>
+        </div>
+        <ol class="top" id="listaTendencias" data-lenis-prevent-horizontal></ol>
+        <h2 class="motivos__titulo">Mas motivos para pedir aqui</h2>
+        <div class="motivos" id="listaMotivos"></div>
+      </div>
+    </section>
 
     <section id="planes" class="seccion">
       <div class="contenedor">

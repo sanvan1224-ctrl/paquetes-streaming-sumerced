@@ -198,6 +198,27 @@ const COMBOS = [
 ];
 
 /* ---------------------------------------------------------
+   TENDENCIAS (fila numerada 1, 2, 3... arriba del catalogo)
+   Poner aqui los ids de planes o combos en el orden en que mas
+   se venden. Se muestran con numero grande y boton para agregar.
+   --------------------------------------------------------- */
+const TENDENCIAS = {
+  titulo: "Tendencias esta temporada",
+  ids: ["combo-total", "combo-familia", "netflix", "combo-futbolero", "max", "combo-cine", "winsports", "vix"]
+};
+
+/* ---------------------------------------------------------
+   MOTIVOS PARA COMPRAR (tarjetas debajo de las tendencias)
+   icono = uno de: whatsapp, qr, descuento, ayuda
+   --------------------------------------------------------- */
+const MOTIVOS = [
+  { icono: "whatsapp", titulo: "Pides en minutos", texto: "Eliges tu plan, el pedido sale escrito y lo envias por WhatsApp. Sin registros ni contrasenas." },
+  { icono: "qr", titulo: "Pagas facil", texto: "Escanea el QR de Nequi o paga por Daviplata o transferencia. Nada de tarjetas en la pagina." },
+  { icono: "descuento", titulo: "Ahorras con combos", texto: "Junta dos o mas servicios y el descuento se aplica solo. Mira el ahorro antes de pedir." },
+  { icono: "ayuda", titulo: "Te acompanamos", texto: "Te ayudamos con la activacion y resolvemos tus dudas por WhatsApp." }
+];
+
+/* ---------------------------------------------------------
    PREGUNTAS FRECUENTES
    --------------------------------------------------------- */
 const PREGUNTAS = [

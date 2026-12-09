@@ -38,7 +38,17 @@ const CONFIG = {
     //      en la carpeta "img" con este nombre. Si no existe, no se muestra.
     qr: "img/qr-nequi.png"
   },
-  formasDePago: ["Nequi", "Daviplata", "Transferencia bancaria", "Efectivo / punto de pago"]
+  formasDePago: ["Nequi", "Daviplata", "Transferencia bancaria", "Efectivo / punto de pago"],
+  // Tema de Navidad: colores, luces, nieve y fotos navidenas.
+  // Pasar activa a false en enero para volver al diseno normal.
+  navidad: {
+    activa: true,
+    etiqueta: "Especial de Navidad",
+    mensaje: "Esta Navidad regala entretenimiento: elige un plan o combo para tu familia.",
+    fotoPortada: "1652363038933-8589f5bb8249", // foto de Unsplash (licencia libre)
+    textoFotoPortada: "Pareja con gorro navideno abriendo regalos frente al televisor y el arbol de Navidad",
+    despedida: "Felices fiestas te desea Paquetes Streaming Sumerced"
+  }
 };
 
 /* ---------------------------------------------------------
@@ -131,6 +141,7 @@ const COMBOS = [
   {
     id: "combo-cine",
     foto: "1561722798-9a732d141027", // foto de Unsplash (licencia libre)
+    fotoNavidad: "1640159750488-051fa6815bd4", // foto navidena (Unsplash)
     nombre: "Combo Cine",
     servicios: ["netflix", "max"],
     precio: 25000, // precio por mes del combo
@@ -139,6 +150,7 @@ const COMBOS = [
   {
     id: "combo-familia",
     foto: "1665827491450-c6f329f2285c", // foto de Unsplash (licencia libre)
+    fotoNavidad: "1672172363390-b47102199dc5", // foto navidena (Unsplash)
     nombre: "Combo Familia",
     servicios: ["netflix", "vix", "paramount"],
     precio: 32000, // precio por mes del combo
@@ -155,6 +167,7 @@ const COMBOS = [
   {
     id: "combo-entretenimiento",
     foto: "1707063017149-a3cd268776c4", // foto de Unsplash (licencia libre)
+    fotoNavidad: "1638653279727-9d78beb11a2b", // foto navidena (Unsplash)
     nombre: "Combo Entretenimiento",
     servicios: ["max", "paramount", "universal"],
     precio: 27000, // precio por mes del combo
@@ -163,6 +176,7 @@ const COMBOS = [
   {
     id: "combo-total",
     foto: "1758525862375-7bdcf3186d64", // foto de Unsplash (licencia libre)
+    fotoNavidad: "1794208248379-bb25665e5b47", // foto navidena (Unsplash)
     nombre: "Combo Total Sumerced",
     servicios: ["netflix", "max", "vix", "paramount", "universal", "winsports", "go"],
     precio: 85000, // precio por mes del combo

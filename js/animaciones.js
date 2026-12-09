@@ -16,6 +16,7 @@
   if (portada && window.VANTA && window.VANTA.NET && window.THREE && !portada.classList.contains("con-video")) {
     try {
       const angosto = window.innerWidth < 640;
+      const enNavidad = document.body.classList.contains("navidad");
       fondo = window.VANTA.NET({
         el: portada,
         mouseControls: true,
@@ -25,8 +26,8 @@
         minWidth: 200,
         scale: 1,
         scaleMobile: 1,
-        color: 0x1fb5a8,          // turquesa de la pagina
-        backgroundColor: 0x0f3d3e, // verde oscuro de la pagina
+        color: enNavidad ? 0xf2c14e : 0x1fb5a8,          // dorado en Navidad, si no turquesa
+        backgroundColor: enNavidad ? 0x0b3324 : 0x0f3d3e, // verde pino en Navidad
         points: angosto ? 7 : 11,
         maxDistance: angosto ? 18 : 22,
         spacing: angosto ? 18 : 16,

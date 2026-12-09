@@ -245,3 +245,52 @@ html.lenis { scroll-behavior: auto; }
   .portada__generos { gap: .3rem; left: .5rem; right: .5rem; bottom: .5rem; }
   .portada__generos li { font-size: .68rem; padding: .15rem .5rem; }
 }
+
+/* ===== Fotos de las tarjetas: marco con zoom suave ===== */
+.tarjeta { position: relative; transition: transform .25s ease, box-shadow .25s ease; }
+.tarjeta:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(15,61,62,.18); }
+.tarjeta__marco { position: relative; margin: -1.2rem -1.2rem 1rem; aspect-ratio: 16 / 9; overflow: hidden; background: var(--turquesa-claro); }
+.tarjeta__marco .tarjeta__foto { width: 100%; height: 100%; margin: 0; aspect-ratio: auto; transition: transform .6s ease; }
+.tarjeta:hover .tarjeta__marco .tarjeta__foto { transform: scale(1.06); }
+.tarjeta__marco::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 60%, rgba(15,61,62,.35) 100%); pointer-events: none; }
+
+/* ===== Tema de Navidad (CONFIG.navidad.activa en datos.js) ===== */
+:root { --rojo-navidad: #c62f3a; --rojo-oscuro: #8f1d2c; --dorado: #f2c14e; --pino: #0b3324; }
+.cinta-navidad { margin: 0; padding: .6rem 1rem; text-align: center; font-weight: 700; font-size: .92rem; color: #fff; background: linear-gradient(90deg, var(--rojo-oscuro), var(--rojo-navidad), var(--rojo-oscuro)); }
+.cinta-navidad::before, .cinta-navidad::after { content: "\2605"; color: var(--dorado); margin: 0 .5rem; }
+body.navidad .cabecera { background: var(--pino); }
+body.navidad .cabecera::after { content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 10px; pointer-events: none;
+  background:
+    radial-gradient(circle, #ff5a5a 0 3px, transparent 3.6px) 0 0 / 54px 10px repeat-x,
+    radial-gradient(circle, var(--dorado) 0 3px, transparent 3.6px) 18px 0 / 54px 10px repeat-x,
+    radial-gradient(circle, #5fe08a 0 3px, transparent 3.6px) 36px 0 / 54px 10px repeat-x;
+  animation: luces 1.4s steps(1) infinite; }
+@keyframes luces { 50% { filter: brightness(.45) saturate(.6); } }
+body.navidad .marca__icono, body.navidad .boton-carrito { background: var(--rojo-navidad); color: #fff; }
+body.navidad .boton-carrito__cuenta { background: var(--dorado); }
+body.navidad .portada { background: linear-gradient(150deg, var(--pino) 0%, #145a3c 55%, var(--rojo-oscuro) 140%); }
+body.navidad .portada.con-vanta { background: var(--pino); }
+body.navidad .portada .etiqueta { background: var(--rojo-navidad); color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+body.navidad .portada .etiqueta::before { content: "\2605  "; color: var(--dorado); }
+body.navidad .portada h1 { color: #fff; }
+body.navidad .portada__datos strong { color: var(--dorado); }
+body.navidad .portada__contenido { position: relative; z-index: 2; }
+body.navidad .portada__imagen { border-color: var(--dorado); box-shadow: 0 0 0 6px rgba(242,193,78,.18), 0 18px 40px rgba(0,0,0,.4); }
+body.navidad .portada__generos li { background: rgba(143,29,44,.78); }
+.nieve { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.nieve span { position: absolute; top: -12px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px rgba(255,255,255,.8); animation: caer linear infinite; }
+@keyframes caer { to { transform: translate3d(30px, 105vh, 0); } }
+body.navidad .tarjeta--destacada { border-color: var(--rojo-navidad); }
+body.navidad .tarjeta--destacada .tarjeta__tipo { background: #fde2e4; color: var(--rojo-oscuro); }
+.tarjeta__regalo { position: absolute; top: .7rem; right: .7rem; z-index: 2; padding: .3rem .7rem; border-radius: 99px; font-size: .75rem; font-weight: 800; color: #fff; background: var(--rojo-navidad); box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+.tarjeta__regalo::before { content: "\2605  "; color: var(--dorado); }
+body.navidad .pasos span { background: var(--rojo-navidad); color: #fff; }
+body.navidad .seccion h2::after { content: ""; display: block; width: 64px; height: 4px; margin-top: .45rem; border-radius: 4px; background: linear-gradient(90deg, var(--rojo-navidad) 0 50%, #1f8a4c 50% 100%); }
+body.navidad .pie { background: var(--pino); }
+.pie__fiestas { margin: 0 0 1rem; font-size: 1.15rem; font-weight: 800; color: var(--dorado); }
+@media (prefers-reduced-motion: reduce) {
+  .nieve { display: none; }
+  body.navidad .cabecera::after { animation: none; }
+  .tarjeta, .tarjeta__marco .tarjeta__foto { transition: none; }
+  .tarjeta:hover, .tarjeta:hover .tarjeta__marco .tarjeta__foto { transform: none; }
+}

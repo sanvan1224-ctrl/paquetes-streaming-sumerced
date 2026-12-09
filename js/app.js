@@ -153,10 +153,12 @@
 
   /* ---------- Catalogo ---------- */
   // Foto ilustrativa (Unsplash). Si no carga, la tarjeta se ve sin foto.
+  const navidad = CONFIG.navidad && CONFIG.navidad.activa ? CONFIG.navidad : null;
   function foto(item) {
-    if (!item.foto) return "";
-    const base = "https://images.unsplash.com/photo-" + encodeURIComponent(item.foto) + "?auto=format&fit=crop&q=70&w=";
-    return '<img class="tarjeta__foto" src="' + base + '640" srcset="' + base + '400 400w, ' + base + '640 640w, ' + base + '960 960w" sizes="(min-width: 900px) 360px, (min-width: 640px) 50vw, 100vw" alt="" loading="lazy" decoding="async" width="640" height="360" onerror="this.remove()">';
+    const id = (navidad && item.fotoNavidad) || item.foto;
+    if (!id) return "";
+    const base = "https://images.unsplash.com/photo-" + encodeURIComponent(id) + "?auto=format&fit=crop&q=75&w=";
+    return '<div class="tarjeta__marco"><img class="tarjeta__foto" src="' + base + '640" srcset="' + base + '400 400w, ' + base + '640 640w, ' + base + '960 960w" sizes="(min-width: 900px) 360px, (min-width: 640px) 50vw, 100vw" alt="" loading="lazy" decoding="async" width="640" height="360" onerror="this.parentNode.remove()"></div>';
   }
   function tarjetaServicio(s) {
     return '<article class="tarjeta" data-tipo="individual">' + foto(s) +
@@ -171,6 +173,7 @@
   function tarjetaCombo(c) {
     const normal = sumaServicios(c.servicios);
     return '<article class="tarjeta tarjeta--combo' + (c.destacado ? " tarjeta--destacada" : "") + '" data-tipo="combo">' + foto(c) +
+      (navidad ? '<span class="tarjeta__regalo">Ideal para regalar</span>' : "") +
       '<span class="tarjeta__tipo">' + (c.destacado ? "Mejor precio" : "Combo") + "</span>" +
       "<h3>" + esc(c.nombre) + "</h3>" +
       '<p class="tarjeta__detalle">' + esc(c.detalle) + "</p>" +
@@ -405,6 +408,43 @@
 
   const maxAhorro = Math.max(0, ...COMBOS.map(ahorroCombo));
   $("#maxAhorro").textContent = maxAhorro ? "Hasta " + maxAhorro + "%" : "Ahorro";
+
+  /* ---------- Tema de Navidad (CONFIG.navidad en datos.js) ---------- */
+  if (navidad) {
+    document.body.classList.add("navidad");
+    if (navidad.etiqueta) $(".portada .etiqueta").textContent = navidad.etiqueta;
+    if (navidad.mensaje) {
+      const cinta = document.createElement("p");
+      cinta.className = "cinta-navidad";
+      cinta.textContent = navidad.mensaje;
+      $(".cabecera").insertAdjacentElement("afterend", cinta);
+    }
+    const imgPortada = $(".portada__imagen img");
+    if (imgPortada && navidad.fotoPortada) {
+      const base = "https://images.unsplash.com/photo-" + encodeURIComponent(navidad.fotoPortada) + "?auto=format&fit=crop&q=75&w=";
+      imgPortada.srcset = base + "600 600w, " + base + "900 900w, " + base + "1300 1300w";
+      imgPortada.src = base + "900";
+      imgPortada.alt = navidad.textoFotoPortada || "";
+    }
+    // Nieve suave en la portada (se oculta si el usuario pide menos movimiento).
+    const nieve = document.createElement("div");
+    nieve.className = "nieve";
+    nieve.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 36; i++) {
+      const copo = document.createElement("span");
+      const tam = 3 + Math.random() * 5;
+      copo.style.cssText = "left:" + (Math.random() * 100) + "%;width:" + tam + "px;height:" + tam + "px;" +
+        "animation-duration:" + (7 + Math.random() * 8) + "s;animation-delay:-" + (Math.random() * 15) + "s;opacity:" + (0.4 + Math.random() * 0.5);
+      nieve.appendChild(copo);
+    }
+    $(".portada").insertBefore(nieve, $(".portada__contenido"));
+    if (navidad.despedida) {
+      const fiestas = document.createElement("p");
+      fiestas.className = "pie__fiestas";
+      fiestas.textContent = navidad.despedida;
+      $(".pie .contenedor").insertBefore(fiestas, $(".pie .contenedor").firstChild);
+    }
+  }
 
   pintarArma();
   pintarCarrito();

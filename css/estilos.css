@@ -410,3 +410,5 @@ body.navidad .boton-instalar { border-color: var(--dorado); color: var(--dorado)
    derecha (200 x 64 px) y queda encima de todo. El boton de WhatsApp sube
    para no quedar tapado. Si se quita ese letrero, volver a bottom: 1rem. */
 .flotante { bottom: 6rem; }
+/* Espacio al final del carrito para que el letrero de Netlify no tape los botones */
+.carrito__cuerpo { padding-bottom: 6rem; }

@@ -208,6 +208,51 @@ const TENDENCIAS = {
 };
 
 /* ---------------------------------------------------------
+   QUE VER EN CADA PLATAFORMA (pestanas, una por servicio)
+   Actualizar cada semana: cambiar "actualizado" y los titulos.
+   Solo texto: no poner posteres, logos ni imagenes de las series.
+   t = titulo, n = nota corta (fecha, temporada...). n es opcional.
+   --------------------------------------------------------- */
+const QUE_VER = {
+  actualizado: "8 de diciembre de 2026",
+  plataformas: [
+    { id: "netflix", etiqueta: "Lo mas visto en Colombia", titulos: [
+      { t: "Palacio" }, { t: "En diciembre llegaban las brisas", n: "serie colombiana" },
+      { t: "Quasimodo, el alma de Paris" }, { t: "One Piece" }, { t: "Hermanastras" },
+      { t: "Rio 2" }, { t: "Mi villano favorito 4" } ] },
+    { id: "max", etiqueta: "Tendencias y estrenos de diciembre", titulos: [
+      { t: "Spider-Man: Brand New Day", n: "pelicula mas vista" }, { t: "La Promesa", n: "serie mas vista" },
+      { t: "Harry Potter, la nueva serie", n: "desde el 25 de diciembre" },
+      { t: "Poseido", n: "pelicula colombiana" }, { t: "Michael" } ] },
+    { id: "vix", etiqueta: "Estrenos de diciembre", titulos: [
+      { t: "#LordAguinaldo: Cancelado en Navidad" },
+      { t: "Me enamore de la ninera de mi hijo", n: "micronovela, 3 de diciembre" },
+      { t: "Amor Artificial?", n: "micronovela, 8 de diciembre" },
+      { t: "Mi madre es una diva y la odio", n: "micronovela, 29 de diciembre" } ] },
+    { id: "paramount", etiqueta: "Estrenos de diciembre", titulos: [
+      { t: "Tulsa King", n: "final de temporada 4, 18 de diciembre" },
+      { t: "Frisco King", n: "nueva serie, 18 de diciembre" },
+      { t: "Garfield", n: "11 de diciembre" }, { t: "12 citas para Navidad", n: "comedia navidena" },
+      { t: "UFC 335", n: "12 de diciembre" } ] },
+    { id: "universal", etiqueta: "Estrenos de diciembre", titulos: [
+      { t: "Kill Jackie", n: "con Catherine Zeta-Jones, 11 de diciembre" },
+      { t: "Ted, la serie animada", n: "18 de diciembre" },
+      { t: "The Rainmaker", n: "temporada 2, 23 de diciembre" },
+      { t: "Colin From Accounts", n: "temporada 3" },
+      { t: "Saturday Night Live", n: "episodios nuevos los sabados" } ] },
+    { id: "winsports", etiqueta: "Futbol en vivo", titulos: [
+      { t: "Santa Fe vs. Medellin", n: "9 de diciembre, define finalista" },
+      { t: "Final Liga BetPlay 2026-II", n: "ida 13 y vuelta 16 de diciembre (por confirmar)" },
+      { t: "Todos los partidos de la Liga y la Copa BetPlay" } ] },
+    { id: "go", etiqueta: "TV en vivo", titulos: [
+      { t: "Deportes", n: "ESPN, TNT Sports y Fox Sports segun el plan" },
+      { t: "Canales nacionales", n: "Caracol, RCN y Canal 1" },
+      { t: "Noticias", n: "CNN en Espanol y NTN24" },
+      { t: "Infantiles", n: "Cartoon Network, Discovery Kids y Nickelodeon" } ] }
+  ]
+};
+
+/* ---------------------------------------------------------
    MOTIVOS PARA COMPRAR (tarjetas debajo de las tendencias)
    icono = uno de: whatsapp, qr, descuento, ayuda
    --------------------------------------------------------- */

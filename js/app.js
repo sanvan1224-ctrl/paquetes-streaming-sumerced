@@ -247,6 +247,89 @@
     $("#tendencias").hidden = false;
   })();
 
+  /* ---------- Que ver en cada plataforma (pestanas) ---------- */
+  (function () {
+    if (typeof QUE_VER === "undefined" || !QUE_VER.plataformas) return;
+    const lista = QUE_VER.plataformas.filter((p) => servicioPorId(p.id) && p.titulos && p.titulos.length);
+    if (!lista.length) return;
+    const pestanas = $("#queVerPestanas"), panel = $("#queVerPanel");
+    if (QUE_VER.actualizado) $("#queVerFecha").textContent = "Actualizado: " + QUE_VER.actualizado + ".";
+
+    // Sonido propio y corto (no es el tono de ninguna plataforma).
+    // Cada pestana tiene su propia combinacion de notas.
+    let ctx = null;
+    const escalas = [[523, 659, 784], [587, 740, 880], [494, 622, 740], [659, 784, 988], [440, 554, 659], [392, 494, 587], [698, 880, 1047]];
+    function sonar(i) {
+      if (localStorage.getItem("pss-musica") === "no") return; // el visitante silencio la pagina
+      try {
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        const notas = escalas[i % escalas.length];
+        notas.forEach((f, k) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          const t = ctx.currentTime + k * 0.09;
+          o.type = "triangle"; o.frequency.value = f;
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+          o.connect(g).connect(ctx.destination);
+          o.start(t); o.stop(t + 0.4);
+        });
+      } catch (e) { /* sin audio */ }
+    }
+
+    pestanas.innerHTML = lista.map((p, i) =>
+      '<button type="button" role="tab" class="qv__pestana" id="qv-tab-' + i + '" aria-controls="queVerPanel" aria-selected="false" tabindex="-1" data-i="' + i + '">' + esc(servicioPorId(p.id).nombre) + "</button>"
+    ).join("");
+
+    function mostrar(i, conSonido) {
+      const p = lista[i], s = servicioPorId(p.id);
+      pestanas.querySelectorAll(".qv__pestana").forEach((b, k) => {
+        b.setAttribute("aria-selected", k === i ? "true" : "false");
+        b.tabIndex = k === i ? 0 : -1;
+      });
+      panel.setAttribute("aria-labelledby", "qv-tab-" + i);
+      const base = "https://images.unsplash.com/photo-" + encodeURIComponent(s.foto) + "?auto=format&fit=crop&q=75&w=";
+      panel.innerHTML =
+        '<div class="qv__destacado">' +
+          (s.foto ? '<img src="' + base + '900&h=600" srcset="' + base + "600&h=400 600w, " + base + "900&h=600 900w, " + base + '1300&h=866 1300w" sizes="(min-width: 900px) 45vw, 100vw" alt="" decoding="async" width="900" height="600" onerror="this.remove()">' : "") +
+          '<div class="qv__marca"><span class="qv__etiqueta">' + esc(p.etiqueta || "Tendencias") + "</span><h3>" + esc(s.nombre) + "</h3><p>" + esc(s.categoria) + "</p></div>" +
+        "</div>" +
+        '<div class="qv__detalle">' +
+          '<ol class="qv__lista">' + p.titulos.map((x) => "<li><strong>" + esc(x.t) + "</strong>" + (x.n ? "<span>" + esc(x.n) + "</span>" : "") + "</li>").join("") + "</ol>" +
+          '<div class="qv__compra"><p class="precio"><span class="precio__valor">' + pesos(s.precio) + '</span><span class="precio__mes">/ mes</span></p>' +
+          '<button type="button" class="boton boton--principal" data-servicio="' + esc(s.id) + '">Agregar ' + esc(s.nombre) + "</button></div>" +
+        "</div>";
+      if (window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        window.gsap.from(panel.querySelectorAll(".qv__destacado, .qv__lista li, .qv__compra"), { opacity: 0, y: 16, duration: 0.45, stagger: 0.05, ease: "power2.out", clearProps: "all" });
+      }
+      if (conSonido) sonar(i);
+    }
+
+    pestanas.addEventListener("click", (e) => {
+      const b = e.target.closest(".qv__pestana");
+      if (b) mostrar(Number(b.dataset.i), true);
+    });
+    pestanas.addEventListener("keydown", (e) => {
+      const actual = Number(document.activeElement.dataset.i);
+      if (isNaN(actual)) return;
+      let sig = null;
+      if (e.key === "ArrowRight") sig = (actual + 1) % lista.length;
+      if (e.key === "ArrowLeft") sig = (actual - 1 + lista.length) % lista.length;
+      if (e.key === "Home") sig = 0;
+      if (e.key === "End") sig = lista.length - 1;
+      if (sig === null) return;
+      e.preventDefault();
+      mostrar(sig, true);
+      pestanas.children[sig].focus();
+    });
+    panel.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-servicio]");
+      if (b) agregar({ clave: "s-" + b.dataset.servicio, tipo: "servicio", ref: b.dataset.servicio });
+    });
+    mostrar(0, false);
+    $("#que-ver").hidden = false;
+  })();
+
   document.querySelectorAll(".filtro").forEach((f) => {
     f.addEventListener("click", () => {
       document.querySelectorAll(".filtro").forEach((x) => { x.classList.remove("activo"); x.setAttribute("aria-pressed", "false"); });

@@ -39,6 +39,15 @@ const CONFIG = {
     qr: "img/qr-nequi.png"
   },
   formasDePago: ["Nequi", "Daviplata", "Transferencia bancaria", "Efectivo / punto de pago"],
+  // Musica de fondo. Los navegadores no dejan sonar musica sola al abrir
+  // la pagina: empieza cuando el visitante toca la pantalla por primera vez.
+  // El boton redondo de abajo a la izquierda la pausa o la vuelve a poner.
+  // archivo = "" para quitar la musica.
+  musica: {
+    archivo: "audio/musica-fondo.mp3",
+    volumen: 0.3,          // de 0 (mudo) a 1 (maximo)
+    empezarAlTocar: true   // false = solo suena si tocan el boton
+  },
   // Tema de Navidad: colores, luces, nieve y fotos navidenas.
   // Pasar activa a false en enero para volver al diseno normal.
   navidad: {

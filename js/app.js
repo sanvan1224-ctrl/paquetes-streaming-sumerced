@@ -457,6 +457,58 @@
     }
   }
 
+  /* ---------- Musica de fondo (CONFIG.musica en datos.js) ---------- */
+  (function () {
+    const m = CONFIG.musica;
+    const boton = $("#botonMusica");
+    if (!m || !m.archivo || !boton) return;
+    const audio = new Audio();
+    audio.src = m.archivo;
+    audio.loop = true;
+    audio.preload = "none";
+    audio.volume = Math.min(1, Math.max(0, Number(m.volumen) || 0.3));
+    let sonabaAntes = false;
+    boton.hidden = false;
+
+    function pintar() {
+      const suena = !audio.paused;
+      boton.classList.toggle("sonando", suena);
+      boton.setAttribute("aria-pressed", suena ? "true" : "false");
+      $("#textoMusica").textContent = suena ? "Pausar musica" : "Poner musica";
+      boton.title = suena ? "Pausar musica" : "Poner musica";
+    }
+    function sonar() { audio.play().then(pintar).catch(pintar); }
+    audio.addEventListener("pause", pintar);
+    audio.addEventListener("play", pintar);
+    // Si el archivo no existe, el boton desaparece.
+    audio.addEventListener("error", () => { boton.remove(); quitarInicio(); });
+
+    boton.addEventListener("click", () => {
+      quitarInicio();
+      if (audio.paused) { localStorage.removeItem("pss-musica"); sonar(); }
+      else { localStorage.setItem("pss-musica", "no"); audio.pause(); }
+    });
+
+    // Primer toque en la pagina: empieza la musica (si el visitante no la apago antes).
+    const eventos = ["pointerdown", "keydown"];
+    function alPrimerToque(e) {
+      if (boton.contains(e.target)) return;
+      quitarInicio();
+      sonar();
+    }
+    function quitarInicio() { eventos.forEach((ev) => document.removeEventListener(ev, alPrimerToque, true)); }
+    if (m.empezarAlTocar && localStorage.getItem("pss-musica") !== "no") {
+      eventos.forEach((ev) => document.addEventListener(ev, alPrimerToque, true));
+    }
+
+    // Se pausa al salir a WhatsApp u otra pestana y vuelve al regresar.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { sonabaAntes = !audio.paused; audio.pause(); }
+      else if (sonabaAntes) sonar();
+    });
+    pintar();
+  })();
+
   pintarArma();
   pintarCarrito();
   pintarNequi();

@@ -39,6 +39,17 @@ const CONFIG = {
     qr: "img/qr-nequi.png"
   },
   formasDePago: ["Nequi", "Daviplata", "Transferencia bancaria", "Efectivo / punto de pago"],
+  // Franja de promocion arriba de la pagina. Se oculta sola despues de "hasta"
+  // (fecha AAAA-MM-DD). plataforma = id del servicio que abre el boton.
+  promo: {
+    activa: true,
+    texto: "Final de la Liga BetPlay: mirala en vivo con Win Sports+ por $20.000 al mes",
+    boton: "Ver Win Sports+",
+    plataforma: "winsports",
+    hasta: "2026-12-17"
+  },
+  // Enlace que se comparte con el boton "Recomendar por WhatsApp".
+  enlacePagina: "https://paquetessumerced.netlify.app",
   // Musica de fondo. Los navegadores no dejan sonar musica sola al abrir
   // la pagina: empieza cuando el visitante toca la pantalla por primera vez.
   // El boton redondo de abajo a la izquierda la pausa o la vuelve a poner.

@@ -568,6 +568,40 @@
   });
 
   $("#flotanteWhatsapp").href = enlaceWhatsapp("Hola, quiero informacion sobre los planes de " + CONFIG.nombre + ".");
+  if ($("#heroWhatsapp")) $("#heroWhatsapp").href = $("#flotanteWhatsapp").href;
+
+  /* ---------- Franja de promocion (CONFIG.promo) ---------- */
+  (function () {
+    const p = CONFIG.promo;
+    if (!p || !p.activa || !p.texto) return;
+    if (p.hasta) {
+      const fin = new Date(p.hasta + "T23:59:59");
+      if (!isNaN(fin) && new Date() > fin) return; // ya vencio
+    }
+    $("#promoTexto").textContent = p.texto;
+    const b = $("#promoBoton");
+    if (p.boton && p.plataforma && servicioPorId(p.plataforma)) {
+      b.textContent = p.boton;
+      b.addEventListener("click", () => mostrarPlataforma(p.plataforma));
+    } else {
+      b.remove();
+    }
+    // Va debajo de la cinta de Navidad si existe.
+    const cinta = document.querySelector(".cinta-navidad");
+    if (cinta) cinta.insertAdjacentElement("afterend", $("#promo"));
+    $("#promo").hidden = false;
+  })();
+
+  /* ---------- Recomendar a un amigo ---------- */
+  if ($("#recomendar")) $("#recomendar").addEventListener("click", () => {
+    const url = CONFIG.enlacePagina || location.href.split("#")[0];
+    const texto = "Mira estos planes de streaming: Netflix, HBO Max, ViX, Win Sports+ y mas desde $10.000 al mes, con combos que ahorran. " + url;
+    if (navigator.share && esCelular) {
+      navigator.share({ title: CONFIG.nombre, text: texto }).catch(() => {});
+    } else {
+      abrirWhatsapp(enlaceWhatsapp(texto, ""));
+    }
+  });
 
   /* ---------- Preguntas y detalles ---------- */
   $("#listaPreguntas").innerHTML = PREGUNTAS.map((q) => "<details><summary>" + esc(q.p) + "</summary><p>" + esc(q.r) + "</p></details>").join("");

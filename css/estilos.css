@@ -424,3 +424,13 @@ body.navidad .elige button:hover, body.navidad .elige button[aria-pressed="true"
 body.navidad .aviso-plataforma { background: #fde2e4; color: var(--rojo-oscuro); }
 .aviso-plataforma .enlace { font-weight: 700; color: inherit; }
 @media (prefers-reduced-motion: reduce) { .elige button { transition: none; } }
+
+/* ===== Franja de promocion, boton de WhatsApp en portada y recomendar ===== */
+.promo { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .9rem; padding: .55rem 1rem; background: #fff3d6; color: #2b1a00; font-weight: 700; font-size: .92rem; text-align: center; }
+body.navidad .promo { background: var(--dorado); }
+.promo__boton { padding: .35rem .9rem; border: 0; border-radius: 99px; background: var(--verde-900); color: #fff; font-weight: 800; font-size: .85rem; cursor: pointer; }
+body.navidad .promo__boton { background: var(--pino); }
+.portada__botones .boton--whatsapp { box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+.recomienda { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; margin-top: 1.5rem; padding: 1.1rem 1.25rem; border-radius: 16px; background: var(--turquesa-claro); }
+body.navidad .recomienda { background: #fde2e4; }
+.recomienda p { margin: 0; flex: 1 1 260px; }

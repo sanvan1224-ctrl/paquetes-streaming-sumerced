@@ -773,6 +773,16 @@
     }
   })();
 
+  /* ---------- Foto de la portada: se carga una sola vez ---------- */
+  // En Navidad ya se puso la foto navidena; si no, se usa la normal.
+  (function () {
+    const img = $(".portada__imagen img");
+    if (img && !img.getAttribute("src") && img.dataset.src) {
+      if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+      img.src = img.dataset.src;
+    }
+  })();
+
   /* ---------- Portada: palabra que cambia en el titulo ---------- */
   (function () {
     const el = $("#rotaPalabra");

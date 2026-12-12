@@ -57,7 +57,7 @@ const CONFIG = {
   musica: {
     archivo: "audio/musica-fondo.mp3",
     volumen: 0.3,          // de 0 (mudo) a 1 (maximo)
-    empezarAlTocar: true   // false = solo suena si tocan el boton
+    empezarAlTocar: false  // true = suena al primer toque en la pagina; false = solo con el boton
   },
   // Tema de Navidad: colores, luces, nieve y fotos navidenas.
   // Pasar activa a false en enero para volver al diseno normal.

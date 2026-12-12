@@ -11,9 +11,19 @@
   if (quieto) return;
 
   /* ---------- Fondo animado de la portada (Vanta NET) ---------- */
+  // Las librerias del fondo (unos 600 KB) solo se descargan si la portada
+  // no tiene foto ni video de fondo, para que la pagina cargue rapido.
   const portada = document.querySelector(".portada");
   let fondo = null;
-  if (portada && window.VANTA && window.VANTA.NET && window.THREE && !portada.classList.contains("con-video") && !portada.classList.contains("con-foto")) {
+  function cargarScript(src) {
+    return new Promise(function (ok, falla) {
+      const s = document.createElement("script");
+      s.src = src; s.async = true; s.onload = ok; s.onerror = falla;
+      document.head.appendChild(s);
+    });
+  }
+  function iniciarFondo() {
+    if (!window.VANTA || !window.VANTA.NET || !window.THREE) return;
     try {
       const angosto = window.innerWidth < 640;
       const enNavidad = document.body.classList.contains("navidad");
@@ -40,6 +50,12 @@
     if (video) video.addEventListener("loadeddata", function () {
       if (fondo) { fondo.destroy(); fondo = null; portada.classList.remove("con-vanta"); }
     });
+  }
+  if (portada && !portada.classList.contains("con-video") && !portada.classList.contains("con-foto")) {
+    cargarScript("https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js")
+      .then(function () { return cargarScript("https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js"); })
+      .then(iniciarFondo)
+      .catch(function () { /* sin internet: queda el fondo verde */ });
   }
 
   /* ---------- Desplazamiento suave (Lenis) ---------- */

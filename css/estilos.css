@@ -434,3 +434,16 @@ body.navidad .promo__boton { background: var(--pino); }
 .recomienda { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.25rem; margin-top: 1.5rem; padding: 1.1rem 1.25rem; border-radius: 16px; background: var(--turquesa-claro); }
 body.navidad .recomienda { background: #fde2e4; }
 .recomienda p { margin: 0; flex: 1 1 260px; }
+
+/* ===== Mas atractivo: palabra que cambia, cuenta regresiva, sello Top ===== */
+.rota { display: inline-block; color: var(--acento); transition: opacity .35s ease, transform .35s ease; }
+body.navidad .rota { color: var(--dorado); }
+.rota--sale { opacity: 0; transform: translateY(-.35em); }
+.cinta-navidad__cuenta { display: inline-block; margin-left: .35rem; padding: .05rem .6rem; border-radius: 99px; background: rgba(0,0,0,.25); color: var(--dorado); white-space: nowrap; }
+.tarjeta__top { position: absolute; top: .7rem; left: .7rem; z-index: 2; padding: .3rem .7rem; border-radius: 99px; font-size: .75rem; font-weight: 800; color: #2b1a00; background: var(--acento); box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+body.navidad .tarjeta__top { background: var(--dorado); }
+.tarjeta--destacada { box-shadow: 0 0 0 0 rgba(242,169,59,.0); animation: brillo 2.6s ease-in-out infinite; }
+body.navidad .tarjeta--destacada { animation-name: brillo-navidad; }
+@keyframes brillo { 50% { box-shadow: 0 0 0 6px rgba(242,169,59,.25), 0 14px 30px rgba(15,61,62,.18); } }
+@keyframes brillo-navidad { 50% { box-shadow: 0 0 0 6px rgba(198,47,58,.22), 0 14px 30px rgba(15,61,62,.18); } }
+@media (prefers-reduced-motion: reduce) { .rota { transition: none; } .tarjeta--destacada { animation: none; } }

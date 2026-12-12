@@ -773,6 +773,53 @@
     }
   })();
 
+  /* ---------- Portada: palabra que cambia en el titulo ---------- */
+  (function () {
+    const el = $("#rotaPalabra");
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const palabras = ["plataformas", "series", "peliculas", "novelas", "partidos"];
+    let i = 0;
+    setInterval(() => {
+      el.classList.add("rota--sale");
+      setTimeout(() => {
+        i = (i + 1) % palabras.length;
+        el.textContent = palabras[i];
+        el.classList.remove("rota--sale");
+      }, 350);
+    }, 2400);
+  })();
+
+  /* ---------- Cuenta regresiva a Navidad en la cinta ---------- */
+  (function () {
+    const cinta = document.querySelector(".cinta-navidad");
+    if (!cinta) return;
+    const hoy = new Date();
+    const navidadFecha = new Date(hoy.getFullYear(), 11, 25);
+    const dias = Math.ceil((navidadFecha - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) / 86400000);
+    if (dias > 0 && dias <= 31) {
+      const s = document.createElement("strong");
+      s.className = "cinta-navidad__cuenta";
+      s.textContent = dias === 1 ? "Falta 1 dia para Navidad" : "Faltan " + dias + " dias para Navidad";
+      cinta.appendChild(document.createTextNode(" "));
+      cinta.appendChild(s);
+    } else if (dias === 0) {
+      cinta.textContent = "Feliz Navidad. Gracias por elegir " + CONFIG.nombre + ".";
+    }
+  })();
+
+  /* ---------- Sello "Top" en las tarjetas que estan en tendencia ---------- */
+  if (typeof TENDENCIAS !== "undefined" && TENDENCIAS.ids) {
+    TENDENCIAS.ids.slice(0, 3).forEach((id, i) => {
+      const boton = document.querySelector('#catalogo [data-servicio="' + id + '"], #catalogo [data-combo="' + id + '"]');
+      const tarjeta = boton && boton.closest(".tarjeta");
+      if (!tarjeta) return;
+      const sello = document.createElement("span");
+      sello.className = "tarjeta__top";
+      sello.textContent = "Top " + (i + 1) + " en tendencia";
+      tarjeta.appendChild(sello);
+    });
+  }
+
   pintarArma();
   pintarCarrito();
   pintarNequi();

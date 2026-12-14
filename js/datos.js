@@ -167,7 +167,7 @@ const COMBOS = [
     fotoNavidad: "1640159750488-051fa6815bd4", // foto navidena (Unsplash)
     nombre: "Combo Cine",
     servicios: ["netflix", "max"],
-    precio: 25000, // precio por mes del combo
+    precio: 23000, // precio por mes del combo
     detalle: "Las dos plataformas de series y peliculas mas pedidas."
   },
   {

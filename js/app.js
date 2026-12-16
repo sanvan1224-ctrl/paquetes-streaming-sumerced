@@ -160,12 +160,65 @@
     const base = "https://images.unsplash.com/photo-" + encodeURIComponent(id) + "?auto=format&fit=crop&q=75&w=";
     return '<div class="tarjeta__marco"><img class="tarjeta__foto" src="' + base + '640" srcset="' + base + '400 400w, ' + base + '640 640w, ' + base + '960 960w" sizes="(min-width: 900px) 360px, (min-width: 640px) 50vw, 100vw" alt="" loading="lazy" decoding="async" width="640" height="360" onerror="this.parentNode.remove()"></div>';
   }
+  /* ---------- Avances: trailer oficial de YouTube en una ventana ---------- */
+  function avanceDe(id) {
+    if (typeof QUE_VER === "undefined" || !QUE_VER.plataformas) return null;
+    const p = QUE_VER.plataformas.find((x) => x.id === id);
+    return p && p.avance && /^[\w-]{11}$/.test(p.avance.youtube) ? p.avance : null;
+  }
+  function botonAvance(id) {
+    const a = avanceDe(id);
+    return a ? '<button type="button" class="boton-avance" data-avance="' + esc(id) + '"><span class="boton-avance__icono" aria-hidden="true"></span>Ver avance: ' + esc(a.t) + "</button>" : "";
+  }
+  let ventanaAvance = null, volverA = null;
+  function abrirAvance(id, origen) {
+    const a = avanceDe(id), s = servicioPorId(id);
+    if (!a || !s) return;
+    if (!ventanaAvance) {
+      ventanaAvance = document.createElement("div");
+      ventanaAvance.className = "avance";
+      ventanaAvance.hidden = true;
+      ventanaAvance.innerHTML =
+        '<div class="avance__caja" role="dialog" aria-modal="true" aria-labelledby="avanceTitulo">' +
+          '<div class="avance__cabeza"><p id="avanceTitulo" class="avance__titulo"></p>' +
+          '<button type="button" class="avance__cerrar" aria-label="Cerrar avance">&times;</button></div>' +
+          '<div class="avance__video"></div>' +
+          '<div class="avance__pie"><p class="avance__nota">Trailer oficial publicado en YouTube.</p>' +
+          '<button type="button" class="boton boton--principal avance__agregar"></button></div>' +
+        "</div>";
+      document.body.appendChild(ventanaAvance);
+      ventanaAvance.addEventListener("click", (e) => {
+        if (e.target === ventanaAvance || e.target.closest(".avance__cerrar")) cerrarAvance();
+        const b = e.target.closest(".avance__agregar");
+        if (b) { agregar({ clave: "s-" + b.dataset.servicio, tipo: "servicio", ref: b.dataset.servicio }); cerrarAvance(); }
+      });
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ventanaAvance.hidden) cerrarAvance(); });
+    }
+    volverA = origen || null;
+    ventanaAvance.querySelector(".avance__titulo").textContent = a.t + " en " + s.nombre;
+    const agregarBtn = ventanaAvance.querySelector(".avance__agregar");
+    agregarBtn.dataset.servicio = s.id;
+    agregarBtn.textContent = "Agregar " + s.nombre + " por " + pesos(s.precio) + " / mes";
+    ventanaAvance.querySelector(".avance__video").innerHTML =
+      '<iframe src="https://www.youtube-nocookie.com/embed/' + a.youtube + '?autoplay=1&rel=0&playsinline=1" title="Avance de ' + esc(a.t) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>';
+    ventanaAvance.hidden = false;
+    document.body.classList.add("sin-scroll");
+    ventanaAvance.querySelector(".avance__cerrar").focus();
+  }
+  function cerrarAvance() {
+    if (!ventanaAvance || ventanaAvance.hidden) return;
+    ventanaAvance.querySelector(".avance__video").innerHTML = ""; // detiene el video
+    ventanaAvance.hidden = true;
+    document.body.classList.remove("sin-scroll");
+    if (volverA && document.contains(volverA)) volverA.focus();
+  }
+
   function tarjetaServicio(s) {
     return '<article class="tarjeta" data-tipo="individual" data-servicios="' + esc(s.id) + '">' + foto(s) +
       '<span class="tarjeta__tipo">' + esc(s.categoria) + "</span>" +
       "<h3>" + esc(s.nombre) + "</h3>" +
       '<p class="tarjeta__plan">' + esc(s.plan) + "</p>" +
-      '<p class="tarjeta__detalle">' + esc(s.detalle) + "</p>" +
+      '<p class="tarjeta__detalle">' + esc(s.detalle) + "</p>" + botonAvance(s.id) +
       '<p class="precio"><span class="precio__valor">' + pesos(s.precio) + '</span><span class="precio__mes">/ mes</span></p>' +
       '<button class="boton boton--principal boton--ancho" data-servicio="' + esc(s.id) + '">Agregar al carrito</button>' +
       "</article>";
@@ -188,6 +241,7 @@
   $("#catalogo").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
+    if (b.dataset.avance) return abrirAvance(b.dataset.avance, b);
     if (b.dataset.servicio) agregar({ clave: "s-" + b.dataset.servicio, tipo: "servicio", ref: b.dataset.servicio });
     if (b.dataset.combo) agregar({ clave: "c-" + b.dataset.combo, tipo: "combo", ref: b.dataset.combo });
   });
@@ -296,6 +350,7 @@
         "</div>" +
         '<div class="qv__detalle">' +
           '<ol class="qv__lista">' + p.titulos.map((x) => "<li><strong>" + esc(x.t) + "</strong>" + (x.n ? "<span>" + esc(x.n) + "</span>" : "") + "</li>").join("") + "</ol>" +
+          botonAvance(s.id) +
           '<div class="qv__compra"><p class="precio"><span class="precio__valor">' + pesos(s.precio) + '</span><span class="precio__mes">/ mes</span></p>' +
           '<button type="button" class="boton boton--principal" data-servicio="' + esc(s.id) + '">Agregar ' + esc(s.nombre) + "</button></div>" +
         "</div>";
@@ -323,6 +378,8 @@
       pestanas.children[sig].focus();
     });
     panel.addEventListener("click", (e) => {
+      const v = e.target.closest("[data-avance]");
+      if (v) return abrirAvance(v.dataset.avance, v);
       const b = e.target.closest("[data-servicio]");
       if (b) agregar({ clave: "s-" + b.dataset.servicio, tipo: "servicio", ref: b.dataset.servicio });
     });

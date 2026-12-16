@@ -224,33 +224,35 @@ const TENDENCIAS = {
    Solo texto: no poner posteres, logos ni imagenes de las series.
    t = titulo, n = nota corta (fecha, temporada...). n es opcional.
    --------------------------------------------------------- */
+/* avance = trailer oficial en YouTube (id del video, canal oficial de la plataforma).
+   Se abre solo cuando el visitante toca "Ver avance". Sin avance, no sale el boton. */
 const QUE_VER = {
   actualizado: "15 de diciembre de 2026",
   plataformas: [
-    { id: "netflix", etiqueta: "Lo mas visto en Colombia (30 nov a 6 dic)", titulos: [
+    { id: "netflix", etiqueta: "Lo mas visto en Colombia (30 nov a 6 dic)", avance: { t: "En diciembre llegaban las brisas", youtube: "phkCRm6Vtvs" }, titulos: [
       { t: "En diciembre llegaban las brisas", n: "serie colombiana" }, { t: "Trinity", n: "serie" },
       { t: "El cuerpo", n: "serie" }, { t: "Palacio", n: "miniserie" },
       { t: "Quasimodo, el alma de Paris", n: "pelicula" }, { t: "Rio 2", n: "pelicula" },
       { t: "Los 12 desafios navidenos de Salish", n: "serie navidena" } ] },
-    { id: "max", etiqueta: "Estrenos y tendencias de diciembre", titulos: [
+    { id: "max", etiqueta: "Estrenos y tendencias de diciembre", avance: { t: "Harry Potter y la Piedra Filosofal", youtube: "H2Gf5fWQw2s" }, titulos: [
       { t: "Harry Potter, la nueva serie", n: "desde el 25 de diciembre" },
       { t: "Los juegos del hambre", n: "saga, este mes (por confirmar)" },
       { t: "Cormoran Strike: La tumba veloz", n: "por confirmar" },
       { t: "Eduardo Manostijeras", n: "pelicula, por confirmar" },
       { t: "Mother Mary", n: "por confirmar" } ] },
-    { id: "vix", etiqueta: "Estrenos de diciembre", titulos: [
+    { id: "vix", etiqueta: "Estrenos de diciembre", avance: { t: "El sabor de la Navidad", youtube: "eUFT1rKaCFg" }, titulos: [
       { t: "#LordAguinaldo: Cancelado en Navidad" },
       { t: "Me enamore de la ninera de mi hijo", n: "micronovela, 3 de diciembre" },
       { t: "Amor Artificial?", n: "micronovela, 8 de diciembre" },
       { t: "Mi madre es una diva y la odio", n: "micronovela, 29 de diciembre" } ] },
-    { id: "paramount", etiqueta: "Estrenos de diciembre", titulos: [
+    { id: "paramount", etiqueta: "Estrenos de diciembre", avance: { t: "Frisco King", youtube: "PDCvF486zn8" }, titulos: [
       { t: "Frisco King", n: "nueva serie, 18 de diciembre" },
       { t: "Tulsa King", n: "final de temporada 4, 18 de diciembre" },
       { t: "Juan Gabriel: Mi primer Bellas Artes", n: "pelicula, 16 de diciembre" },
       { t: "Padre no hay mas que uno 4: Campanas de boda", n: "pelicula, 20 de diciembre" },
       { t: "PAW Patrol: La Dino Pelicula", n: "pelicula, 30 de diciembre" },
       { t: "Garfield", n: "serie, 11 de diciembre" } ] },
-    { id: "universal", etiqueta: "Estrenos de diciembre", titulos: [
+    { id: "universal", etiqueta: "Estrenos de diciembre", avance: { t: "Ted, la serie", youtube: "eqQURevO1Bw" }, titulos: [
       { t: "Kill Jackie", n: "con Catherine Zeta-Jones (por confirmar)" },
       { t: "War of the Kingdoms", n: "miniserie europea, 14 de diciembre (por confirmar)" },
       { t: "Ted, la serie animada", n: "por confirmar" },

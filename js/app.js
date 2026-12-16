@@ -160,7 +160,7 @@
     const base = "https://images.unsplash.com/photo-" + encodeURIComponent(id) + "?auto=format&fit=crop&q=75&w=";
     return '<div class="tarjeta__marco"><img class="tarjeta__foto" src="' + base + '640" srcset="' + base + '400 400w, ' + base + '640 640w, ' + base + '960 960w" sizes="(min-width: 900px) 360px, (min-width: 640px) 50vw, 100vw" alt="" loading="lazy" decoding="async" width="640" height="360" onerror="this.parentNode.remove()"></div>';
   }
-  /* ---------- Avances: trailer oficial de YouTube en una ventana ---------- */
+  /* ---------- Avances: trailer oficial de YouTube ---------- */
   function avanceDe(id) {
     if (typeof QUE_VER === "undefined" || !QUE_VER.plataformas) return null;
     const p = QUE_VER.plataformas.find((x) => x.id === id);
@@ -170,48 +170,45 @@
     const a = avanceDe(id);
     return a ? '<button type="button" class="boton-avance" data-avance="' + esc(id) + '"><span class="boton-avance__icono" aria-hidden="true"></span>Ver avance: ' + esc(a.t) + "</button>" : "";
   }
-  let ventanaAvance = null, volverA = null;
+  // El avance se reproduce dentro de la misma tarjeta o del panel "Que ver",
+  // en el lugar de la foto. Solo suena uno a la vez.
+  let reproductorActual = null;
+  function detenerAvance() {
+    if (!reproductorActual) return;
+    const r = reproductorActual;
+    reproductorActual = null;
+    const boton = r.parentNode && r.parentNode.closest(".tarjeta, #queVerPanel");
+    r.remove(); // quitar el iframe detiene el video
+    if (boton) boton.querySelectorAll("[data-avance]").forEach((x) => x.setAttribute("aria-pressed", "false"));
+  }
   function abrirAvance(id, origen) {
-    const a = avanceDe(id), s = servicioPorId(id);
-    if (!a || !s) return;
-    if (!ventanaAvance) {
-      ventanaAvance = document.createElement("div");
-      ventanaAvance.className = "avance";
-      ventanaAvance.hidden = true;
-      ventanaAvance.innerHTML =
-        '<div class="avance__caja" role="dialog" aria-modal="true" aria-labelledby="avanceTitulo">' +
-          '<div class="avance__cabeza"><p id="avanceTitulo" class="avance__titulo"></p>' +
-          '<button type="button" class="avance__cerrar" aria-label="Cerrar avance">&times;</button></div>' +
-          '<div class="avance__video"></div>' +
-          '<div class="avance__pie"><p class="avance__nota">Trailer oficial publicado en YouTube.</p>' +
-          '<button type="button" class="boton boton--principal avance__agregar"></button></div>' +
-        "</div>";
-      document.body.appendChild(ventanaAvance);
-      ventanaAvance.addEventListener("click", (e) => {
-        if (e.target === ventanaAvance || e.target.closest(".avance__cerrar")) cerrarAvance();
-        const b = e.target.closest(".avance__agregar");
-        if (b) { agregar({ clave: "s-" + b.dataset.servicio, tipo: "servicio", ref: b.dataset.servicio }); cerrarAvance(); }
-      });
-      document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !ventanaAvance.hidden) cerrarAvance(); });
+    const a = avanceDe(id);
+    if (!a || !origen) return;
+    let lugar = null;
+    const tarjeta = origen.closest(".tarjeta");
+    if (tarjeta) {
+      lugar = tarjeta.querySelector(".tarjeta__marco");
+      if (!lugar) { // la foto no cargo: se crea el marco para el video
+        lugar = document.createElement("div");
+        lugar.className = "tarjeta__marco";
+        tarjeta.insertBefore(lugar, tarjeta.firstChild);
+      }
+    } else if (origen.closest("#queVerPanel")) {
+      lugar = $("#queVerPanel .qv__destacado");
     }
-    volverA = origen || null;
-    ventanaAvance.querySelector(".avance__titulo").textContent = a.t + " en " + s.nombre;
-    const agregarBtn = ventanaAvance.querySelector(".avance__agregar");
-    agregarBtn.dataset.servicio = s.id;
-    agregarBtn.textContent = "Agregar " + s.nombre + " por " + pesos(s.precio) + " / mes";
-    ventanaAvance.querySelector(".avance__video").innerHTML =
-      '<iframe src="https://www.youtube-nocookie.com/embed/' + a.youtube + '?autoplay=1&rel=0&playsinline=1" title="Avance de ' + esc(a.t) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe>';
-    ventanaAvance.hidden = false;
-    document.body.classList.add("sin-scroll");
-    ventanaAvance.querySelector(".avance__cerrar").focus();
+    if (!lugar) return;
+    detenerAvance();
+    const r = document.createElement("div");
+    r.className = "reproductor";
+    r.innerHTML =
+      '<iframe src="https://www.youtube-nocookie.com/embed/' + a.youtube + '?autoplay=1&rel=0&playsinline=1" title="Avance de ' + esc(a.t) + '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>' +
+      '<button type="button" class="reproductor__cerrar" aria-label="Cerrar avance">&times;</button>';
+    r.querySelector(".reproductor__cerrar").addEventListener("click", (e) => { e.stopPropagation(); detenerAvance(); origen.focus(); });
+    lugar.appendChild(r);
+    reproductorActual = r;
+    (tarjeta || $("#queVerPanel")).querySelectorAll("[data-avance]").forEach((x) => x.setAttribute("aria-pressed", "true"));
   }
-  function cerrarAvance() {
-    if (!ventanaAvance || ventanaAvance.hidden) return;
-    ventanaAvance.querySelector(".avance__video").innerHTML = ""; // detiene el video
-    ventanaAvance.hidden = true;
-    document.body.classList.remove("sin-scroll");
-    if (volverA && document.contains(volverA)) volverA.focus();
-  }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") detenerAvance(); });
 
   function tarjetaServicio(s) {
     return '<article class="tarjeta" data-tipo="individual" data-servicios="' + esc(s.id) + '">' + foto(s) +
@@ -357,7 +354,10 @@
       if (window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         window.gsap.from(panel.querySelectorAll(".qv__destacado, .qv__lista li, .qv__compra"), { opacity: 0, y: 16, duration: 0.45, stagger: 0.05, ease: "power2.out", clearProps: "all" });
       }
-      if (conSonido) sonar(i);
+      // Al elegir una pestana arranca solo su avance; si no tiene, suena el tono corto.
+      const botonVideo = conSonido && panel.querySelector("[data-avance]");
+      if (botonVideo) abrirAvance(s.id, botonVideo);
+      else if (conSonido) sonar(i);
     }
 
     pestanas.addEventListener("click", (e) => {
@@ -417,9 +417,13 @@
     // Baja al catalogo usando el enlace del menu (respeta el desplazamiento suave).
     const ir = document.querySelector('.menu a[href="#planes"]');
     if (ir) ir.click(); else $("#planes").scrollIntoView();
+    // Arranca solo el avance de la plataforma elegida, dentro de su tarjeta.
+    const botonVideo = individual[0] && individual[0].querySelector("[data-avance]");
+    if (botonVideo) abrirAvance(id, botonVideo); else detenerAvance();
   }
   function verTodoCatalogo() {
     plataformaElegida = null;
+    detenerAvance();
     $("#avisoPlataforma").hidden = true;
     document.querySelectorAll("#eligePlataforma button").forEach((b) => b.setAttribute("aria-pressed", "false"));
     const cat = $("#catalogo");

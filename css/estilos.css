@@ -470,24 +470,15 @@ body.navidad .tarjeta--destacada { animation-name: brillo-navidad; }
 }
 .qv__detalle .boton-avance { margin-top: .4rem; }
 
-.avance {
-  position: fixed; inset: 0; z-index: 200;
-  display: flex; align-items: center; justify-content: center;
-  padding: 1rem; background: rgba(8, 28, 28, .82);
+.boton-avance[aria-pressed="true"] { border-color: var(--turquesa); background: var(--turquesa-claro); }
+
+/* Video dentro de la tarjeta o del panel "Que ver" (ocupa el lugar de la foto) */
+.reproductor { position: absolute; inset: 0; z-index: 3; background: #000; }
+.reproductor iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.reproductor__cerrar {
+  position: absolute; top: .45rem; right: .45rem; z-index: 1;
+  width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%;
+  background: rgba(0, 0, 0, .65); color: #fff; font-size: 1.4rem; line-height: 1; cursor: pointer;
 }
-.avance__caja {
-  width: min(100%, 860px); background: var(--verde-900); color: var(--blanco);
-  border-radius: var(--radio); overflow: hidden; box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
-}
-.avance__cabeza { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem .9rem; }
-.avance__titulo { margin: 0; font-weight: 700; }
-.avance__cerrar {
-  flex: none; width: 2.4rem; height: 2.4rem; border: 0; border-radius: 50%;
-  background: rgba(255, 255, 255, .12); color: var(--blanco); font-size: 1.6rem; line-height: 1; cursor: pointer;
-}
-.avance__cerrar:hover { background: rgba(255, 255, 255, .25); }
-.avance__cerrar:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
-.avance__video { position: relative; aspect-ratio: 16 / 9; background: #000; }
-.avance__video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.avance__pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem; padding: .8rem .9rem; }
-.avance__nota { margin: 0; font-size: .85rem; opacity: .8; }
+.reproductor__cerrar:hover { background: rgba(0, 0, 0, .85); }
+.reproductor__cerrar:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }

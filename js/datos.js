@@ -151,6 +151,14 @@ const SERVICIOS = [
     precio: 45000,
     categoria: "TV en vivo",
     detalle: "Canales de television en vivo por internet."
+  },
+  {
+    id: "disney",
+    nombre: "Disney+",
+    plan: "Plan mensual",
+    precio: 15000,
+    categoria: "Series y peliculas",
+    detalle: "Series, peliculas y contenido de Disney. Suscripcion mensual."
   }
 ];
 

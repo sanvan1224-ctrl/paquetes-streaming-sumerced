@@ -1066,9 +1066,9 @@
         dice("Lo destacado ahora:<br>" + lista.map((p) => esc(servicioPorId(p.id).nombre) + ": " + esc(p.titulos[0].t)).join("<br>"), [{ texto: "Ver todo en Que ver", hacer: () => irA("que-ver") }]);
         return sugerir(SERVICIOS.map((s) => s.nombre));
       }
-      if (tiene("hola", "buenas", "buenos", "hey", "saludos")) { dice("Hola. En que te ayudo?"); return sugerir(MENU); }
+      if (tiene("hola", "buenas", "buenos", "hey", "saludos")) { dice("Hola, que gusto. En que te ayudo hoy?"); return sugerir(MENU); }
       if (tiene("gracias")) { dice("Con gusto. Si necesitas algo mas, aqui estoy."); return sugerir(MENU); }
-      dice("No estoy seguro de entender. Soy un asistente automatico y se de precios, combos, pagos y que ver. Para otra cosa, te atiende una persona.", [waPersona(texto)]);
+      dice("No entendi bien tu pregunta. Puedo ayudarte con precios, combos, pagos y que ver. Si prefieres, te atiende una persona por WhatsApp.", [waPersona(texto)]);
       sugerir(MENU);
     }
 
@@ -1093,7 +1093,7 @@
       document.body.classList.add("robot-abierto");
       if (!empezado) {
         empezado = true;
-        dice("Hola, soy <strong>Sumi</strong>, el asistente automatico de " + esc(CONFIG.nombre) + ". Te ayudo a elegir tu plataforma, ver precios y hacer tu pedido. Que necesitas?");
+        dice("Hola, soy <strong>Sumi</strong>, el asistente de " + esc(CONFIG.nombre) + ". Te ayudo a elegir tu plataforma, ahorrar con un combo y hacer tu pedido. Planes desde " + pesos(Math.min(...SERVICIOS.map((s) => s.precio))) + " al mes. En que te ayudo hoy?");
         sugerir(MENU);
       }
       setTimeout(() => campo.focus(), 50);

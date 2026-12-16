@@ -482,3 +482,70 @@ body.navidad .tarjeta--destacada { animation-name: brillo-navidad; }
 }
 .reproductor__cerrar:hover { background: rgba(0, 0, 0, .85); }
 .reproductor__cerrar:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+
+/* ---------- Sumi: robot asistente ---------- */
+.robot-boton {
+  position: fixed; right: .85rem; bottom: 10.4rem; z-index: 26;
+  width: 66px; height: 66px; padding: 4px; border: 3px solid var(--blanco); border-radius: 50%;
+  background: var(--turquesa-claro); cursor: pointer; box-shadow: 0 8px 22px rgba(0,0,0,.28);
+  animation: robot-flota 3.2s ease-in-out infinite;
+}
+.robot-boton:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+.robot-boton .sumi { width: 100%; height: 100%; display: block; }
+.robot-boton--abierto { animation: none; box-shadow: 0 0 0 4px var(--turquesa); }
+.sumi__ojos { transform-origin: 32px 26px; animation: robot-parpadeo 4.5s infinite; }
+.sumi__antena { animation: robot-luz 1.6s ease-in-out infinite; }
+@keyframes robot-flota { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes robot-parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+@keyframes robot-luz { 0%, 100% { fill: #f2c14e; } 50% { fill: #fff3c4; } }
+.robot-globo {
+  position: absolute; right: calc(100% + .6rem); top: 50%; transform: translateY(-50%);
+  width: max-content; max-width: 190px; padding: .55rem .8rem; border-radius: 14px 14px 4px 14px;
+  background: var(--blanco); color: var(--verde-900); font: 600 .88rem/1.3 inherit; text-align: left;
+  box-shadow: 0 6px 18px rgba(0,0,0,.2);
+}
+
+.robot-chat {
+  position: fixed; right: 1rem; bottom: 1rem; z-index: 60;
+  width: min(380px, calc(100vw - 2rem)); height: min(600px, calc(100dvh - 2rem));
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--crema); border-radius: 18px; box-shadow: 0 18px 50px rgba(0,0,0,.35);
+}
+.robot-chat[hidden] { display: none; }
+.robot-chat__cabeza { display: flex; align-items: center; gap: .7rem; padding: .7rem .9rem; background: var(--verde-900); color: var(--blanco); }
+body.navidad .robot-chat__cabeza { background: var(--pino); }
+.robot-chat__cabeza .sumi { flex: none; width: 46px; height: 46px; padding: 3px; border-radius: 50%; background: var(--turquesa-claro); }
+.robot-chat__cabeza div { flex: 1; }
+.robot-chat__nombre { margin: 0; font-weight: 800; font-size: 1.05rem; }
+.robot-chat__rol { margin: 0; font-size: .78rem; opacity: .85; }
+.robot-chat__cerrar { flex: none; width: 2.3rem; height: 2.3rem; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 1.5rem; line-height: 1; cursor: pointer; }
+.robot-chat__cerrar:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.robot-chat__mensajes { flex: 1; overflow-y: auto; padding: .9rem; display: flex; flex-direction: column; gap: .6rem; overscroll-behavior: contain; }
+.robot-msg { max-width: 88%; padding: .6rem .8rem; border-radius: 14px; font-size: .93rem; line-height: 1.45; }
+.robot-msg p { margin: 0; }
+.robot-msg--sumi { align-self: flex-start; background: var(--blanco); border: 1px solid var(--borde); border-bottom-left-radius: 4px; }
+.robot-msg--yo { align-self: flex-end; background: var(--verde-700); color: var(--blanco); border-bottom-right-radius: 4px; }
+.robot-msg__accion {
+  display: block; width: 100%; margin-top: .45rem; padding: .5rem .7rem; border: 1px solid var(--turquesa); border-radius: 10px;
+  background: var(--turquesa-claro); color: var(--verde-900); font: inherit; font-size: .88rem; font-weight: 700; text-align: left; text-decoration: none; cursor: pointer;
+}
+.robot-msg__accion:hover { background: #c4ece6; }
+.robot-msg__accion--wa { border-color: var(--whatsapp); background: var(--whatsapp); color: var(--blanco); }
+.robot-msg--pensando { display: flex; gap: .3rem; }
+.robot-msg--pensando span { width: 7px; height: 7px; border-radius: 50%; background: var(--turquesa); animation: robot-puntos 1s infinite; }
+.robot-msg--pensando span:nth-child(2) { animation-delay: .15s; }
+.robot-msg--pensando span:nth-child(3) { animation-delay: .3s; }
+@keyframes robot-puntos { 0%, 100% { opacity: .3; } 50% { opacity: 1; } }
+.robot-chat__opciones { display: flex; flex-wrap: wrap; gap: .4rem; padding: 0 .9rem .6rem; max-height: 7.5rem; overflow-y: auto; }
+.robot-chip { padding: .4rem .75rem; border: 1px solid var(--verde-700); border-radius: 99px; background: var(--blanco); color: var(--verde-900); font: inherit; font-size: .83rem; font-weight: 600; cursor: pointer; }
+.robot-chip:hover { background: var(--turquesa-claro); }
+.robot-chip:focus-visible, .robot-msg__accion:focus-visible { outline: 3px solid var(--acento); outline-offset: 2px; }
+.robot-chat__form { display: flex; gap: .45rem; padding: .6rem .7rem; border-top: 1px solid var(--borde); background: var(--blanco); }
+.robot-chat__form input { flex: 1; min-width: 0; padding: .6rem .75rem; border: 1px solid var(--borde); border-radius: 10px; font: inherit; font-size: 1rem; }
+.robot-chat__form .boton { padding: .6rem .9rem; }
+@media (max-width: 520px) {
+  .robot-chat { right: 0; bottom: 0; width: 100vw; height: 88dvh; border-radius: 18px 18px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .robot-boton, .sumi__ojos, .sumi__antena, .robot-msg--pensando span { animation: none; }
+}

@@ -891,6 +891,238 @@
     });
   }
 
+  /* ---------- Sumi: robot asistente automatico (sin IA ni servidor) ----------
+     Responde con los datos de esta pagina (precios, combos, pagos, que ver).
+     No pide ni guarda contrasenas, tarjetas ni cuentas. Para lo demas
+     pasa la conversacion a una persona por WhatsApp. */
+  (function () {
+    const ROBOT_SVG =
+      '<svg viewBox="0 0 64 64" aria-hidden="true" class="sumi">' +
+        '<line x1="32" y1="4" x2="32" y2="12" stroke="#0f3d3e" stroke-width="2.5" stroke-linecap="round"/>' +
+        '<circle class="sumi__antena" cx="32" cy="5" r="3.6" fill="#f2c14e"/>' +
+        '<rect x="7" y="22" width="5" height="12" rx="2.5" fill="#146c6a"/><rect x="52" y="22" width="5" height="12" rx="2.5" fill="#146c6a"/>' +
+        '<rect x="10" y="11" width="44" height="34" rx="14" fill="#1fb5a8"/>' +
+        '<rect x="15" y="16" width="34" height="23" rx="9" fill="#0f3d3e"/>' +
+        '<g class="sumi__ojos"><ellipse cx="25" cy="26" rx="3.4" ry="4.2" fill="#7ff5e4"/><ellipse cx="39" cy="26" rx="3.4" ry="4.2" fill="#7ff5e4"/></g>' +
+        '<path d="M26 32.5q6 4.5 12 0" stroke="#7ff5e4" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+        '<rect x="18" y="46" width="28" height="14" rx="6" fill="#146c6a"/>' +
+        '<circle cx="27" cy="53" r="2.2" fill="#f2c14e"/><circle cx="37" cy="53" r="2.2" fill="#d8f3ef"/>' +
+      "</svg>";
+
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "robot-boton";
+    boton.setAttribute("aria-label", "Abrir a Sumi, el asistente automatico");
+    boton.setAttribute("aria-expanded", "false");
+    boton.innerHTML = ROBOT_SVG + '<span class="robot-globo" hidden>Hola, soy Sumi. Te ayudo a elegir?</span>';
+
+    const chat = document.createElement("section");
+    chat.className = "robot-chat";
+    chat.hidden = true;
+    chat.setAttribute("role", "dialog");
+    chat.setAttribute("aria-label", "Chat con Sumi, asistente automatico");
+    chat.innerHTML =
+      '<header class="robot-chat__cabeza">' + ROBOT_SVG +
+        '<div><p class="robot-chat__nombre">Sumi</p><p class="robot-chat__rol">Asistente automatico de ' + esc(CONFIG.nombre) + "</p></div>" +
+        '<button type="button" class="robot-chat__cerrar" aria-label="Cerrar chat">&times;</button>' +
+      "</header>" +
+      '<div class="robot-chat__mensajes" aria-live="polite" data-lenis-prevent></div>' +
+      '<div class="robot-chat__opciones" data-lenis-prevent></div>' +
+      '<form class="robot-chat__form"><label class="solo-lector" for="robotTexto">Escribe tu pregunta</label>' +
+        '<input id="robotTexto" type="text" autocomplete="off" maxlength="200" placeholder="Escribe tu pregunta...">' +
+        '<button type="submit" class="boton boton--principal">Enviar</button></form>';
+    document.body.appendChild(boton);
+    document.body.appendChild(chat);
+
+    const mensajes = chat.querySelector(".robot-chat__mensajes");
+    const opciones = chat.querySelector(".robot-chat__opciones");
+    const campo = chat.querySelector("#robotTexto");
+    const globo = boton.querySelector(".robot-globo");
+    let empezado = false;
+
+    function normal(t) { return String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
+    function bajar() { mensajes.scrollTop = mensajes.scrollHeight; }
+
+    // Mensaje del robot. acciones = [{ texto, hacer }] botones dentro del mensaje.
+    function dice(html, acciones) {
+      const m = document.createElement("div");
+      m.className = "robot-msg robot-msg--sumi";
+      m.innerHTML = "<p>" + html + "</p>";
+      (acciones || []).forEach((a) => {
+        const b = document.createElement(a.enlace ? "a" : "button");
+        b.className = "robot-msg__accion" + (a.whatsapp ? " robot-msg__accion--wa" : "");
+        b.textContent = a.texto;
+        if (a.enlace) { b.href = a.enlace; b.target = "_blank"; b.rel = "noopener"; } else { b.type = "button"; b.addEventListener("click", a.hacer); }
+        m.appendChild(b);
+      });
+      mensajes.appendChild(m);
+      bajar();
+    }
+    function usuario(texto) {
+      const m = document.createElement("div");
+      m.className = "robot-msg robot-msg--yo";
+      m.textContent = texto;
+      mensajes.appendChild(m);
+      bajar();
+    }
+    function sugerir(lista) {
+      opciones.innerHTML = "";
+      lista.forEach((t) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "robot-chip";
+        b.textContent = t;
+        b.addEventListener("click", () => preguntar(t));
+        opciones.appendChild(b);
+      });
+    }
+    const MENU = ["Que me recomiendas?", "Ver precios", "Combos con descuento", "Como pago?", "Que hay para ver?", "Hablar con una persona"];
+
+    function irA(id) { cerrar(); const a = document.querySelector('.menu a[href="#' + id + '"]'); if (a) a.click(); else { const s = document.getElementById(id); if (s) s.scrollIntoView(); } }
+    function waPersona(tema) {
+      return { texto: "Escribir por WhatsApp", whatsapp: true, enlace: enlaceWhatsapp("Hola, vengo de la pagina " + CONFIG.nombre + ". " + (tema || "Quiero informacion.")) };
+    }
+    function accionAgregarServicio(s) { return { texto: "Agregar " + s.nombre + " (" + pesos(s.precio) + ")", hacer: () => { agregar({ clave: "s-" + s.id, tipo: "servicio", ref: s.id }); dice("Listo, agregue " + esc(s.nombre) + " a tu carrito. Cuando quieras, abre el carrito y envia el pedido por WhatsApp.", [{ texto: "Abrir carrito", hacer: () => { cerrar(); abrirCarrito(); } }]); } }; }
+    function accionAgregarCombo(c) { return { texto: "Agregar " + c.nombre + " (" + pesos(precioCombo(c)) + ")", hacer: () => { agregar({ clave: "c-" + c.id, tipo: "combo", ref: c.id }); dice("Listo, agregue el " + esc(c.nombre) + " a tu carrito.", [{ texto: "Abrir carrito", hacer: () => { cerrar(); abrirCarrito(); } }]); } }; }
+    function comboTexto(c) { const a = ahorroCombo(c); return "<strong>" + esc(c.nombre) + "</strong>: " + esc(nombresDe(c.servicios).join(", ")) + " por " + pesos(precioCombo(c)) + " al mes" + (a ? " (ahorras " + a + "%)" : "") + "."; }
+    function faq(inicio) { const q = PREGUNTAS.find((x) => normal(x.p).indexOf(inicio) === 0); return q ? esc(q.r) : ""; }
+
+    function infoPlataforma(s) {
+      const combos = COMBOS.filter((c) => c.servicios.indexOf(s.id) > -1);
+      const mejor = combos.slice().sort((a, b) => precioCombo(a) - precioCombo(b))[0]; // el combo mas economico que la incluye
+      const acciones = [accionAgregarServicio(s)];
+      if (avanceDe(s.id)) acciones.push({ texto: "Ver su avance", hacer: () => { cerrar(); mostrarPlataforma(s.id); } });
+      if (mejor) acciones.push(accionAgregarCombo(mejor));
+      dice("<strong>" + esc(s.nombre) + "</strong> (" + esc(s.categoria) + "): " + esc(s.plan) + " por <strong>" + pesos(s.precio) + " al mes</strong>. " + esc(s.detalle) +
+        (mejor ? "<br>Tambien viene en el " + comboTexto(mejor) : ""), acciones);
+      sugerir(["Combos con descuento", "Como pago?", "Cuanto tarda la activacion?", "Hablar con una persona"]);
+    }
+
+    const PALABRAS = { netflix: "netflix", hbo: "max", max: "max", vix: "vix", novela: "vix", paramount: "paramount", universal: "universal", "win sports": "winsports", winsports: "winsports", futbol: "winsports", directv: "go", "tv en vivo": "go", canales: "go" };
+
+    function responder(texto) {
+      const t = normal(texto);
+      const tiene = (...ps) => ps.some((p) => t.indexOf(p) > -1);
+
+      if (tiene("contrasena", "clave", "password", "usuario y", "correo y", "tarjeta de credito", "numero de cuenta")) {
+        dice("Por seguridad no recibo contrasenas, claves ni datos de tarjetas o cuentas. Este chat es automatico. La activacion se coordina directamente con una persona por WhatsApp.", [waPersona("Tengo una pregunta sobre la activacion.")]);
+        return sugerir(MENU);
+      }
+      if (tiene("persona", "asesor", "humano", "whatsapp", "llamar", "hablar con")) {
+        dice("Claro. Te atiende una persona por WhatsApp al " + esc(local.replace(/(\d{3})(\d{3})(\d{4})/, "$1 $2 $3")) + ".", [waPersona()]);
+        return sugerir(MENU);
+      }
+      if (tiene("recomienda", "recomendacion", "no se cual", "cual me conviene", "ayudame a elegir", "que me sirve")) {
+        dice("Te ayudo. Que es lo que mas ven en tu casa?");
+        return sugerir(["Series y peliculas", "Novelas", "Futbol", "Para ninos", "De todo un poco"]);
+      }
+      if (tiene("series y peliculas", "peliculas")) {
+        const c = COMBOS.find((x) => x.id === "combo-cine");
+        dice("Para series y peliculas te sirve el " + (c ? comboTexto(c) : "plan de Netflix o HBO Max.") + " Si quieres solo una, HBO Max es la mas economica.", c ? [accionAgregarCombo(c), accionAgregarServicio(servicioPorId("max"))] : []);
+        return sugerir(["Ver precios", "Que hay para ver?", "Como pago?"]);
+      }
+      if (tiene("ninos", "infantil")) {
+        const c = COMBOS.find((x) => x.id === "combo-familia");
+        dice("Para los ninos y la familia: " + (c ? comboTexto(c) : "") + " Paramount+ tiene mucho contenido infantil.", c ? [accionAgregarCombo(c), accionAgregarServicio(servicioPorId("paramount"))] : []);
+        return sugerir(["Ver precios", "Como pago?", "Hablar con una persona"]);
+      }
+      if (tiene("todo un poco", "todas", "todo", "regalo", "regalar", "navidad")) {
+        const c = COMBOS.find((x) => x.destacado) || COMBOS[COMBOS.length - 1];
+        dice("Para tener de todo (o para regalar) el mejor es el " + comboTexto(c), [accionAgregarCombo(c)]);
+        return sugerir(["Como pago?", "Cuanto tarda la activacion?", "Hablar con una persona"]);
+      }
+      if (tiene("novelas") && !tiene("vix")) {
+        const c = COMBOS.find((x) => x.id === "combo-familia");
+        dice("Para novelas, ViX Premium por " + pesos(servicioPorId("vix").precio) + " al mes. Y si tambien quieren series, el " + (c ? comboTexto(c) : ""), [accionAgregarServicio(servicioPorId("vix"))].concat(c ? [accionAgregarCombo(c)] : []));
+        return sugerir(["Ver precios", "Como pago?"]);
+      }
+      for (const p in PALABRAS) {
+        if (t.indexOf(p) > -1) { const s = servicioPorId(PALABRAS[p]); if (s) { if (p === "futbol") { const c = COMBOS.find((x) => x.id === "combo-futbolero"); dice("Para el futbol colombiano: Win Sports+ por " + pesos(s.precio) + " al mes." + (c ? " Con TV en vivo, el " + comboTexto(c) : ""), [accionAgregarServicio(s)].concat(c ? [accionAgregarCombo(c)] : [])); return sugerir(["Que hay para ver?", "Como pago?", "Hablar con una persona"]); } return infoPlataforma(s); } }
+      }
+      if (tiene("tarda", "demora", "activacion", "activar", "cuando")) { dice(faq("cuanto tarda")); return sugerir(MENU); }
+      if (tiene("meses", "varios", "anual", "12")) { dice(faq("puedo pagar varios")); return sugerir(MENU); }
+      if (tiene("armar", "propio", "mi combo")) { dice(faq("puedo armar"), [{ texto: "Armar mi combo", hacer: () => irA("arma") }]); return sugerir(MENU); }
+      if (tiene("fijo", "suben", "cambia")) { dice(faq("los precios son")); return sugerir(MENU); }
+      if (tiene("combo", "descuento", "ahorro", "ahorrar", "promo", "oferta")) {
+        dice("Estos son los combos (precio por mes):<br>" + COMBOS.map(comboTexto).join("<br>") + "<br>Tambien puedes armar el tuyo: 5% con 2 servicios, 10% con 3 y 15% con 4 o mas.",
+          COMBOS.filter((c) => c.destacado).map(accionAgregarCombo).concat([{ texto: "Armar mi combo", hacer: () => irA("arma") }]));
+        return sugerir(["Que me recomiendas?", "Como pago?", "Hablar con una persona"]);
+      }
+      if (tiene("precio", "cuanto", "vale", "cuesta", "planes", "plataformas", "lista")) {
+        dice("Precios por mes:<br>" + SERVICIOS.map((s) => esc(s.nombre) + ": " + pesos(s.precio)).join("<br>") + "<br>Toca una plataforma para ver el detalle.");
+        return sugerir(SERVICIOS.map((s) => s.nombre).concat(["Combos con descuento"]));
+      }
+      if (tiene("pago", "pagar", "nequi", "daviplata", "transferencia", "efectivo", "qr")) {
+        dice(faq("como pago"), [{ texto: "Abrir carrito", hacer: () => { cerrar(); abrirCarrito(); } }]);
+        return sugerir(["Cuanto tarda la activacion?", "Puedo pagar varios meses?", "Hablar con una persona"]);
+      }
+      if (tiene("que estoy comprando", "que compro", "como funciona", "es legal", "confiable", "seguro")) { dice(faq("que estoy comprando") + " La pagina no pide datos bancarios: el pedido se envia por WhatsApp.", [waPersona("Tengo una duda antes de comprar.")]); return sugerir(MENU); }
+      if (tiene("comprar", "pedido", "pedir", "como compro", "carrito")) {
+        dice("Comprar es en 3 pasos: 1) agrega tu plan o combo al carrito, 2) elige cuantos meses y tu forma de pago, 3) envia el pedido por WhatsApp y te confirmamos el total.", [{ texto: "Abrir carrito", hacer: () => { cerrar(); abrirCarrito(); } }, { texto: "Ver planes", hacer: () => irA("planes") }]);
+        return sugerir(["Como pago?", "Combos con descuento"]);
+      }
+      if (tiene("ver", "estreno", "serie", "tendencia", "partido", "pelicula")) {
+        const lista = (typeof QUE_VER !== "undefined" && QUE_VER.plataformas) ? QUE_VER.plataformas.filter((p) => servicioPorId(p.id) && p.titulos && p.titulos.length) : [];
+        dice("Lo destacado ahora:<br>" + lista.map((p) => esc(servicioPorId(p.id).nombre) + ": " + esc(p.titulos[0].t)).join("<br>"), [{ texto: "Ver todo en Que ver", hacer: () => irA("que-ver") }]);
+        return sugerir(SERVICIOS.map((s) => s.nombre));
+      }
+      if (tiene("hola", "buenas", "buenos", "hey", "saludos")) { dice("Hola. En que te ayudo?"); return sugerir(MENU); }
+      if (tiene("gracias")) { dice("Con gusto. Si necesitas algo mas, aqui estoy."); return sugerir(MENU); }
+      dice("No estoy seguro de entender. Soy un asistente automatico y se de precios, combos, pagos y que ver. Para otra cosa, te atiende una persona.", [waPersona(texto)]);
+      sugerir(MENU);
+    }
+
+    function preguntar(texto) {
+      texto = String(texto).trim().slice(0, 200);
+      if (!texto) return;
+      usuario(texto);
+      opciones.innerHTML = "";
+      const pensando = document.createElement("div");
+      pensando.className = "robot-msg robot-msg--sumi robot-msg--pensando";
+      pensando.innerHTML = "<span></span><span></span><span></span>";
+      mensajes.appendChild(pensando);
+      bajar();
+      setTimeout(() => { pensando.remove(); responder(texto); }, 450);
+    }
+
+    function abrir() {
+      chat.hidden = false;
+      boton.setAttribute("aria-expanded", "true");
+      boton.classList.add("robot-boton--abierto");
+      globo.hidden = true;
+      document.body.classList.add("robot-abierto");
+      if (!empezado) {
+        empezado = true;
+        dice("Hola, soy <strong>Sumi</strong>, el asistente automatico de " + esc(CONFIG.nombre) + ". Te ayudo a elegir tu plataforma, ver precios y hacer tu pedido. Que necesitas?");
+        sugerir(MENU);
+      }
+      setTimeout(() => campo.focus(), 50);
+    }
+    function cerrar() {
+      if (chat.hidden) return;
+      chat.hidden = true;
+      boton.setAttribute("aria-expanded", "false");
+      boton.classList.remove("robot-boton--abierto");
+      document.body.classList.remove("robot-abierto");
+    }
+    boton.addEventListener("click", () => (chat.hidden ? abrir() : (cerrar(), boton.focus())));
+    chat.querySelector(".robot-chat__cerrar").addEventListener("click", () => { cerrar(); boton.focus(); });
+    chat.querySelector(".robot-chat__form").addEventListener("submit", (e) => { e.preventDefault(); preguntar(campo.value); campo.value = ""; });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !chat.hidden) { cerrar(); boton.focus(); } });
+
+    // Saludo corto una sola vez por visita.
+    let visto = false;
+    try { visto = sessionStorage.getItem("pss-sumi") === "1"; } catch (e) { /* sin almacenamiento */ }
+    if (!visto) {
+      setTimeout(() => {
+        if (!chat.hidden) return;
+        globo.hidden = false;
+        try { sessionStorage.setItem("pss-sumi", "1"); } catch (e) { /* nada */ }
+        setTimeout(() => { globo.hidden = true; }, 7000);
+      }, 6000);
+    }
+  })();
+
   pintarArma();
   pintarCarrito();
   pintarNequi();

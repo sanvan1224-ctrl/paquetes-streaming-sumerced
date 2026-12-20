@@ -30,7 +30,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Sumerced">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.css">
   <link rel="stylesheet" href="css/estilos.css">
 </head>
 <body>
@@ -43,13 +42,18 @@
         <span class="marca__texto">Paquetes Streaming <strong>Sumerced</strong></span>
       </a>
       <nav class="menu" aria-label="Principal">
-        <a href="#tendencias">Tendencias</a>
+        <a href="#precios">Precios</a>
         <a href="#planes">Planes</a>
         <a href="#arma">Arma tu combo</a>
+        <a href="#tendencias">Tendencias</a>
         <a href="#que-ver">Que ver</a>
         <a href="#como">Como comprar</a>
         <a href="#preguntas">Preguntas</a>
       </nav>
+      <button type="button" class="boton-musica" id="botonMusica" aria-pressed="false" hidden>
+        <span class="boton-musica__barras" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="solo-lector" id="textoMusica">Poner musica</span>
+      </button>
       <button type="button" class="boton-instalar" id="botonInstalar" hidden>
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M11 3h2v9.2l3.3-3.3 1.4 1.4L12 16l-5.7-5.7 1.4-1.4 3.3 3.3V3ZM5 18h14v2H5v-2Z"/></svg>
         <span>Instalar app</span>
@@ -78,7 +82,7 @@
         <h1>Tus <span class="solo-lector">plataformas</span><span class="rota" id="rotaPalabra" aria-hidden="true">plataformas</span> favoritas en un solo pedido</h1>
         <p class="portada__texto">Series, novelas y futbol en un solo pedido. Elige un plan o un combo con descuento, paga facil con Nequi o Daviplata y te ayudamos a activarlo.</p>
         <div class="portada__botones">
-          <a href="#planes" class="boton boton--claro">Ver planes</a>
+          <a href="#precios" class="boton boton--claro">Ver precios</a>
           <a href="#arma" class="boton boton--borde">Arma tu combo</a>
           <a href="#" class="boton boton--whatsapp" id="heroWhatsapp" target="_blank" rel="noopener">Pregunta por WhatsApp</a>
         </div>
@@ -87,7 +91,7 @@
           <div class="elige" id="eligePlataforma" role="group" aria-labelledby="tituloElige"></div>
         </div>
         <ul class="portada__datos">
-          <li><strong>8</strong> servicios</li>
+          <li><strong id="numServicios">8</strong> servicios</li>
           <li><strong id="maxAhorro">Ahorro</strong> en combos</li>
           <li><strong>Pedido</strong> por WhatsApp</li>
         </ul>
@@ -111,21 +115,27 @@
       <p class="aviso-precios" id="avisoPrecios" hidden>Precios de referencia. El valor final se confirma por WhatsApp antes de pagar.</p>
     </div>
 
-    <section id="tendencias" class="seccion seccion--oscura" aria-labelledby="tituloTendencias" hidden>
+
+    <section id="precios" class="seccion seccion--precios" aria-labelledby="tituloPrecios">
       <div class="contenedor">
-        <div class="top__cabeza">
-          <h2 id="tituloTendencias">Tendencias</h2>
-          <div class="top__flechas">
-            <button type="button" class="top__flecha" id="topAnterior" aria-label="Ver anteriores">&#8249;</button>
-            <button type="button" class="top__flecha" id="topSiguiente" aria-label="Ver siguientes">&#8250;</button>
+        <h2 id="tituloPrecios">Lista de precios</h2>
+        <p class="seccion__intro">Precio por mes. Toca <strong>+ Agregar</strong> y envia tu pedido por WhatsApp. Tambien puedes pagar 3, 6 o 12 meses.</p>
+        <div class="lista-precios">
+          <div class="lista-precios__grupo">
+            <h3>Combos con descuento</h3>
+            <ul class="lp" id="preciosCombos"></ul>
+          </div>
+          <div class="lista-precios__grupo">
+            <h3>Plataformas individuales</h3>
+            <ul class="lp" id="preciosServicios"></ul>
           </div>
         </div>
-        <ol class="top" id="listaTendencias" data-lenis-prevent-horizontal></ol>
-        <h2 class="motivos__titulo">Mas motivos para pedir aqui</h2>
-        <div class="motivos" id="listaMotivos"></div>
+        <div class="lista-precios__pie">
+          <a href="#arma" class="boton boton--borde-oscuro">Arma tu propio combo</a>
+          <a href="#" class="boton boton--whatsapp" id="preciosWhatsapp" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+        </div>
       </div>
     </section>
-
 
     <section id="planes" class="seccion">
       <div class="contenedor">
@@ -165,11 +175,26 @@
       </div>
     </section>
 
+    <section id="tendencias" class="seccion seccion--oscura" aria-labelledby="tituloTendencias" hidden>
+      <div class="contenedor">
+        <div class="top__cabeza">
+          <h2 id="tituloTendencias">Tendencias</h2>
+          <div class="top__flechas">
+            <button type="button" class="top__flecha" id="topAnterior" aria-label="Ver anteriores">&#8249;</button>
+            <button type="button" class="top__flecha" id="topSiguiente" aria-label="Ver siguientes">&#8250;</button>
+          </div>
+        </div>
+        <ol class="top" id="listaTendencias"></ol>
+        <h2 class="motivos__titulo">Mas motivos para pedir aqui</h2>
+        <div class="motivos" id="listaMotivos"></div>
+      </div>
+    </section>
+
     <section id="que-ver" class="seccion" aria-labelledby="tituloQueVer" hidden>
       <div class="contenedor">
         <h2 id="tituloQueVer">Que ver en cada plataforma</h2>
         <p class="seccion__intro">Toca una plataforma y mira lo que esta en tendencia. <span id="queVerFecha"></span></p>
-        <div class="qv__pestanas" role="tablist" aria-label="Plataformas" id="queVerPestanas" data-lenis-prevent-horizontal></div>
+        <div class="qv__pestanas" role="tablist" aria-label="Plataformas" id="queVerPestanas"></div>
         <div class="qv__panel" role="tabpanel" id="queVerPanel" tabindex="0"></div>
         <p class="qv__aviso">Los titulos y canales pertenecen a cada plataforma y se muestran solo como referencia. Lo disponible depende del plan y puede cambiar.</p>
       </div>
@@ -269,11 +294,6 @@
     <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20Zm-3-12h6v2H9V8Zm0 4h4v2H9v-2Z"/></svg>
   </a>
 
-  <button type="button" class="boton-musica" id="botonMusica" aria-pressed="false" hidden>
-    <span class="boton-musica__barras" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="solo-lector" id="textoMusica">Poner musica</span>
-  </button>
-
   <div class="instalar-guia" id="guiaInstalar" role="dialog" aria-labelledby="guiaTitulo" hidden>
     <p class="instalar-guia__titulo" id="guiaTitulo">Instala la app en tu iPhone</p>
     <ol>
@@ -288,10 +308,7 @@
 
   <script src="js/datos.js"></script>
   <script src="js/app.js"></script>
-  <!-- Animaciones opcionales: si no cargan, la pagina funciona igual -->
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.29/dist/lenis.min.js"></script>
+  <!-- Animaciones propias y livianas (sin librerias externas) -->
   <script src="js/animaciones.js"></script>
 </body>
 </html>

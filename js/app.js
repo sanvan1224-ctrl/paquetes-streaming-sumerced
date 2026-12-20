@@ -235,6 +235,40 @@
   }
   $("#catalogo").innerHTML = COMBOS.map(tarjetaCombo).join("") + SERVICIOS.map(tarjetaServicio).join("");
 
+  /* ---------- Lista de precios (rapida de leer, arriba de todo) ---------- */
+  (function () {
+    const combosOrden = COMBOS.slice().sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0) || precioCombo(a) - precioCombo(b));
+    const filaCombo = (c) => {
+      const a = ahorroCombo(c);
+      return '<li class="lp__fila' + (c.destacado ? " lp__fila--destacada" : "") + '">' +
+        '<div class="lp__info"><strong class="lp__nombre">' + esc(c.nombre) + (c.destacado ? ' <span class="lp__sello">Mejor precio</span>' : "") + "</strong>" +
+        '<span class="lp__sub">' + esc(nombresDe(c.servicios).join(" + ")) + "</span>" +
+        (a ? '<span class="lp__ahorro">Ahorras ' + a + "% (antes " + pesos(sumaServicios(c.servicios)) + ")</span>" : "") + "</div>" +
+        '<div class="lp__precio"><strong>' + pesos(precioCombo(c)) + "</strong><small>al mes</small></div>" +
+        '<button type="button" class="lp__agregar" data-combo="' + esc(c.id) + '" aria-label="Agregar ' + esc(c.nombre) + ' al carrito">+ Agregar</button>' +
+        "</li>";
+    };
+    const filaServicio = (s) =>
+      '<li class="lp__fila">' +
+        '<div class="lp__info"><strong class="lp__nombre">' + esc(s.nombre) + "</strong>" +
+        '<span class="lp__sub">' + esc(s.categoria) + "</span></div>" +
+        '<div class="lp__precio"><strong>' + pesos(s.precio) + "</strong><small>al mes</small></div>" +
+        '<button type="button" class="lp__agregar" data-servicio="' + esc(s.id) + '" aria-label="Agregar ' + esc(s.nombre) + ' al carrito">+ Agregar</button>' +
+      "</li>";
+    $("#preciosCombos").innerHTML = combosOrden.map(filaCombo).join("");
+    $("#preciosServicios").innerHTML = SERVICIOS.slice().sort((a, b) => a.precio - b.precio).map(filaServicio).join("");
+    $("#precios").addEventListener("click", (e) => {
+      const b = e.target.closest(".lp__agregar");
+      if (!b) return;
+      if (b.dataset.servicio) agregar({ clave: "s-" + b.dataset.servicio, tipo: "servicio", ref: b.dataset.servicio });
+      if (b.dataset.combo) agregar({ clave: "c-" + b.dataset.combo, tipo: "combo", ref: b.dataset.combo });
+      b.textContent = "Agregado \u2713";
+      b.classList.add("lp__agregar--listo");
+      setTimeout(() => { b.textContent = "+ Agregar"; b.classList.remove("lp__agregar--listo"); }, 1600);
+    });
+  })();
+  $("#numServicios").textContent = SERVICIOS.length;
+
   $("#catalogo").addEventListener("click", (e) => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -437,7 +471,7 @@
     const caja = $("#eligePlataforma");
     if (!caja) return;
     caja.innerHTML = SERVICIOS.map((s) =>
-      '<button type="button" data-id="' + esc(s.id) + '" aria-pressed="false">' + esc(s.nombre) + "</button>"
+      '<button type="button" data-id="' + esc(s.id) + '" aria-pressed="false">' + esc(s.nombre) + ' <small class="elige__precio">' + pesos(s.precio) + "</small></button>"
     ).join("");
     caja.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-id]");
@@ -630,6 +664,7 @@
 
   $("#flotanteWhatsapp").href = enlaceWhatsapp("Hola, quiero informacion sobre los planes de " + CONFIG.nombre + ".");
   if ($("#heroWhatsapp")) $("#heroWhatsapp").href = $("#flotanteWhatsapp").href;
+  if ($("#preciosWhatsapp")) $("#preciosWhatsapp").href = enlaceWhatsapp("Hola, vi la lista de precios de " + CONFIG.nombre + " y quiero informacion.");
 
   /* ---------- Franja de promocion (CONFIG.promo) ---------- */
   (function () {
@@ -705,7 +740,10 @@
     if (navidad.mensaje) {
       const cinta = document.createElement("p");
       cinta.className = "cinta-navidad";
-      cinta.textContent = navidad.mensaje;
+      const mensaje = document.createElement("span");
+      mensaje.className = "cinta-navidad__mensaje";
+      mensaje.textContent = navidad.mensaje;
+      cinta.appendChild(mensaje);
       $(".cabecera").insertAdjacentElement("afterend", cinta);
     }
     const imgPortada = $(".portada__imagen img");
@@ -718,13 +756,15 @@
     // Foto de fondo de la portada (si no carga, queda el fondo animado).
     if (navidad.fondoPortada) {
       const portada = $(".portada");
+      // En celular se usa la foto liviana (carga mucho mas rapido con datos).
+      const archivoFondo = (navidad.fondoPortadaMovil && window.innerWidth < 760) ? navidad.fondoPortadaMovil : navidad.fondoPortada;
       portada.classList.add("con-foto");
       // Ruta completa: una variable CSS se resolveria desde la carpeta css/.
-      const rutaFondo = new URL(navidad.fondoPortada, location.href).href;
+      const rutaFondo = new URL(archivoFondo, location.href).href;
       portada.style.setProperty("--fondo-portada", 'url("' + rutaFondo.replace(/"/g, "%22") + '")');
       const prueba = new Image();
       prueba.onerror = () => portada.classList.remove("con-foto");
-      prueba.src = navidad.fondoPortada;
+      prueba.src = archivoFondo;
     }
     // Nieve suave en la portada (se oculta si el usuario pide menos movimiento).
     const nieve = document.createElement("div");
@@ -873,6 +913,7 @@
       s.textContent = dias === 1 ? "Falta 1 dia para Navidad" : "Faltan " + dias + " dias para Navidad";
       cinta.appendChild(document.createTextNode(" "));
       cinta.appendChild(s);
+      cinta.classList.add("cinta-navidad--con-cuenta");
     } else if (dias === 0) {
       cinta.textContent = "Feliz Navidad. Gracias por elegir " + CONFIG.nombre + ".";
     }
@@ -998,7 +1039,7 @@
       sugerir(["Combos con descuento", "Como pago?", "Cuanto tarda la activacion?", "Hablar con una persona"]);
     }
 
-    const PALABRAS = { netflix: "netflix", hbo: "max", max: "max", vix: "vix", novela: "vix", paramount: "paramount", universal: "universal", "win sports": "winsports", winsports: "winsports", futbol: "winsports", directv: "go", "tv en vivo": "go", canales: "go" };
+    const PALABRAS = { netflix: "netflix", hbo: "max", max: "max", vix: "vix", novela: "vix", paramount: "paramount", universal: "universal", "win sports": "winsports", winsports: "winsports", futbol: "winsports", directv: "go", "tv en vivo": "go", canales: "go", disney: "disney", pixar: "disney", marvel: "disney", "star wars": "disney" };
 
     function responder(texto) {
       const t = normal(texto);
@@ -1023,7 +1064,9 @@
       }
       if (tiene("ninos", "infantil")) {
         const c = COMBOS.find((x) => x.id === "combo-familia");
-        dice("Para los ninos y la familia: " + (c ? comboTexto(c) : "") + " Paramount+ tiene mucho contenido infantil.", c ? [accionAgregarCombo(c), accionAgregarServicio(servicioPorId("paramount"))] : []);
+        const disney = servicioPorId("disney");
+        dice("Para los ninos y la familia: " + (c ? comboTexto(c) : "") + " Paramount+" + (disney ? " y Disney+ (" + pesos(disney.precio) + " al mes) tienen" : " tiene") + " mucho contenido infantil.",
+          (c ? [accionAgregarCombo(c)] : []).concat(disney ? [accionAgregarServicio(disney)] : [accionAgregarServicio(servicioPorId("paramount"))]));
         return sugerir(["Ver precios", "Como pago?", "Hablar con una persona"]);
       }
       if (tiene("todo un poco", "todas", "todo", "regalo", "regalar", "navidad")) {

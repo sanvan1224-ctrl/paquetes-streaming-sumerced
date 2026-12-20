@@ -19,10 +19,12 @@ const CONFIG = {
   // Opciones de duracion que el cliente puede elegir en el carrito.
   meses: [1, 3, 6, 12],
   // Video de fondo de la portada. Guardar el archivo .mp4 en la carpeta
-  // "video" con este nombre. Si el archivo no existe se ve el fondo verde.
+  // "video" y poner aqui su ruta, por ejemplo "video/fondo-boyaca.mp4".
+  // Dejar "" mientras no exista el archivo: si se pone una ruta que no
+  // existe, la pagina da un error de carga cada vez que alguien la abre.
   // credito = texto con el autor del video (dejar "" si es propio).
   videoFondo: {
-    archivo: "video/fondo-boyaca.mp4",
+    archivo: "",
     credito: ""
   },
   // Formas de pago que se ofrecen (solo texto; el pago se acuerda por WhatsApp).
@@ -156,9 +158,9 @@ const SERVICIOS = [
     id: "disney",
     nombre: "Disney+",
     plan: "Plan mensual",
-    precio: 15000,
+    precio: 16000,
     categoria: "Series y peliculas",
-    detalle: "Series, peliculas y contenido de Disney. Suscripcion mensual."
+    detalle: "Series, peliculas y contenido de Disney, Pixar, Marvel y Star Wars. Suscripcion mensual."
   }
 ];
 

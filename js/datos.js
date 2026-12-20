@@ -51,7 +51,9 @@ const CONFIG = {
     hasta: "2026-12-17"
   },
   // Enlace que se comparte con el boton "Recomendar por WhatsApp".
-  enlacePagina: "https://paquetessumerced.netlify.app",
+  // Netlify tiene las publicaciones en pausa (se acabaron los creditos del mes),
+  // por eso se comparte el enlace de GitHub Pages, que se actualiza solo.
+  enlacePagina: "https://sanvan1224-ctrl.github.io/paquetes-streaming-sumerced/",
   // Musica de fondo. Los navegadores no dejan sonar musica sola al abrir
   // la pagina: empieza cuando el visitante toca la pantalla por primera vez.
   // El boton redondo de abajo a la izquierda la pausa o la vuelve a poner.
@@ -155,10 +157,18 @@ const SERVICIOS = [
     detalle: "Canales de television en vivo por internet."
   },
   {
+    id: "prime",
+    nombre: "Prime Video",
+    plan: "Plan mensual",
+    precio: 15000,
+    categoria: "Series y peliculas",
+    detalle: "Series y peliculas de Amazon, originales y estrenos. Suscripcion mensual."
+  },
+  {
     id: "disney",
     nombre: "Disney+",
     plan: "Plan mensual",
-    precio: 16000,
+    precio: 10000,
     categoria: "Series y peliculas",
     detalle: "Series, peliculas y contenido de Disney, Pixar, Marvel y Star Wars. Suscripcion mensual."
   }

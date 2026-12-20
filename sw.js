@@ -4,7 +4,7 @@
      tendencias nuevas); si no hay conexion, la copia guardada.
    - Fotos propias, iconos y musica: la copia guardada y se refresca sola.
    Al cambiar este archivo, subir el numero de VERSION. */
-const VERSION = "pss-v1";
+const VERSION = "pss-v2"; // v2: pagina sin librerias externas, lista de precios
 const BASICOS = [
   "./",
   "index.html",

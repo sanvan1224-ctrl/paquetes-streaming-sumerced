@@ -1039,7 +1039,7 @@
       sugerir(["Combos con descuento", "Como pago?", "Cuanto tarda la activacion?", "Hablar con una persona"]);
     }
 
-    const PALABRAS = { netflix: "netflix", hbo: "max", max: "max", vix: "vix", novela: "vix", paramount: "paramount", universal: "universal", "win sports": "winsports", winsports: "winsports", futbol: "winsports", directv: "go", "tv en vivo": "go", canales: "go", disney: "disney", pixar: "disney", marvel: "disney", "star wars": "disney" };
+    const PALABRAS = { netflix: "netflix", hbo: "max", max: "max", vix: "vix", novela: "vix", paramount: "paramount", universal: "universal", "win sports": "winsports", winsports: "winsports", futbol: "winsports", directv: "go", "tv en vivo": "go", canales: "go", disney: "disney", pixar: "disney", marvel: "disney", "star wars": "disney", amazon: "prime", prime: "prime" };
 
     function responder(texto) {
       const t = normal(texto);
